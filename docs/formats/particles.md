@@ -16,7 +16,13 @@ A particle preset JSON file defines a single particle emitter system referenced 
 - `operator` (`Vec<Operator>`): Per-frame simulation integrators & curve modifiers.
 - `renderer` (`Vec<Renderer>`): Visual geometry modes (`sprite`, `spritetrail`, `rope`).
 - `controlpoint` (`Vec<ControlPoint>`): Optional spatial anchors (`id` 0..7, `offset`, `flags`).
-- `children` (`Vec<ChildParticle>`, optional): Sub-emitters (e.g. `eventfollow` trails).
+- `children` (`Vec<ChildParticle>`, optional): Other presets that run with this one, each placed by `origin`, `angles` and `scale`. By `type`:
+  - `static` (default): once, with this system.
+  - `eventfollow`: a copy for each particle. It moves along, and emits nothing more once the particle is gone. In a preset in world space (`flags & 1`), what it has emitted stays behind.
+  - `eventspawn` / `eventdeath`: a copy where each particle appears / ends.
+  - `maxcount` (default `10`): most copies at the same time. `probability` (default `1`): chance that an event makes one.
+  - A preset without a `renderer` draws nothing itself and only carries its children. This is only done for presets with event children.
+  - Not done: child `flags & 1`, which gives the positions of the particles to the control points of the child.
 
 ## Emitters (`emitter[]`)
 - `sphererandom`: Spawns within an ellipsoidal shell defined by `origin` (`"x y z"`), `directions` (`"dx dy dz"`), `distancemin`, `distancemax` (scalar or `"x y z"`), at `rate` particles/sec (plus optional `instantaneous` initial burst).
@@ -30,6 +36,7 @@ A particle preset JSON file defines a single particle emitter system referenced 
 - `velocityrandom`: Random initial velocity `"x y z"` in `[min, max]` scene units/sec.
 - `turbulentvelocityrandom`: Random initial velocity magnitude in `[speedmin, speedmax]` with directional noise (`scale`, `offset`, `timescale`).
 - `rotationrandom`: Random initial Euler rotation (`min..max` radians; defaults to full `0..2π` on Z if omitted).
+- `inheritinitialvaluefromevent`: In an event child, takes `input` (`setcolor`, `multiplysize`, `addvelocity`...) from the particle of the parent. The operator `inheritvaluefromevent` does it all the time.
 - `angularvelocityrandom`: Random angular velocity `"x y z"` in `[min, max]` rad/sec.
 
 ## Operators (`operator[]`)

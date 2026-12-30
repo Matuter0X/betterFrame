@@ -16796,6 +16796,174 @@ void main() {
         );
     }
 
+    /// Middle of the pixels that are mostly red, green or blue, by `channel`. `None` without any.
+    fn middle_of_color(rgba: &[u8], width: usize, channel: usize) -> Option<f32> {
+        let lit = |px: &[u8; 4]| {
+            px[channel] > 100 && (0..3).all(|c| c == channel || px[c] < px[channel] / 2)
+        };
+        let columns: Vec<f32> = rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .enumerate()
+            .filter(|(_, px)| lit(px))
+            .map(|(i, _)| (i % width) as f32 + 0.5)
+            .collect();
+        (!columns.is_empty()).then(|| columns.iter().sum::<f32>() / columns.len() as f32)
+    }
+
+    /// A particle at the origin of its system, sent once. `more` are fields of the preset.
+    fn one_particle(color: &str, speed: f32, lifetime: f32, more: &str) -> String {
+        format!(
+            r#"{{
+                "material": "materials/particle/dot.json",
+                "maxcount": 4,
+                "emitter": [{{
+                    "name": "boxrandom", "distancemax": "0 0 0", "rate": 0, "instantaneous": 1
+                }}],
+                "initializer": [
+                    {{ "name": "lifetimerandom", "min": {lifetime}, "max": {lifetime} }},
+                    {{ "name": "sizerandom", "min": 8, "max": 8 }},
+                    {{ "name": "colorrandom", "min": "{color}", "max": "{color}" }},
+                    {{ "name": "velocityrandom", "min": "{speed} 0 0", "max": "{speed} 0 0" }}
+                ],
+                "operator": [{{ "name": "movement" }}],
+                {more}
+            }}"#
+        )
+    }
+
+    /// Runs `particles/top.json` at x = 12 of a scene of 64 by 64 and gives a frame every 0.1 s.
+    fn run_particles(presets: &[(&str, String)]) -> Vec<Vec<u8>> {
+        let cfg = GpuContextConfig::default();
+        let instance = GpuContext::create_instance(cfg);
+        let gpu = GpuContext::new(instance, None, cfg).expect("headless GPU context");
+        let dot = build_synthetic_tex_v3(9, 0, 4, 4, 4, 4, -1, false, &[255u8; 16]);
+        let scene = br#"{
+            "general": {
+                "orthogonalprojection": { "width": 64, "height": 64 },
+                "clearcolor": "0 0 0"
+            },
+            "objects": [{
+                "id": 10, "name": "Top", "particle": "particles/top.json",
+                "origin": "12 32 0", "scale": "1 1 1", "visible": true
+            }]
+        }"#;
+        let material =
+            br#"{ "passes": [{ "blending": "additive", "textures": ["particle/dot"] }] }"#;
+        let mut files: Vec<(&str, &[u8])> = vec![
+            ("scene.json", scene),
+            ("materials/particle/dot.json", material),
+            ("materials/particle/dot.tex", &dot),
+        ];
+        files.extend(presets.iter().map(|(name, json)| (*name, json.as_bytes())));
+        let pkg = PkgArchive::from_bytes(build_synthetic_pkg("PKGV0002", &files)).unwrap();
+        let assets = SceneAssetSource::from_parts(Some(pkg), None, None);
+        let renderer = SceneRenderer::load_offscreen(&gpu, &assets).expect("load particle scene");
+        (0..=10)
+            .map(|i| {
+                let time = i as f32 * 0.1;
+                renderer.render_to_rgba(&gpu, 64, 64, time, None).unwrap()
+            })
+            .collect()
+    }
+
+    const SPRITE: &str = r#""renderer": [{ "name": "sprite" }]"#;
+
+    /// Upstream issue 365: Pac-Man hangs from two systems that draw nothing.
+    #[test]
+    fn a_nested_child_moves_with_the_particle_that_it_follows() {
+        let carrier = |speed, child: &str| {
+            let child = format!(
+                r#""renderer": [], "children": [{{ "type": "eventfollow", "name": "{child}" }}]"#
+            );
+            one_particle("255 0 0", speed, 9.0, &child)
+        };
+        let frames = run_particles(&[
+            ("particles/top.json", carrier(30.0, "particles/middle.json")),
+            (
+                "particles/middle.json",
+                carrier(0.0, "particles/shown.json"),
+            ),
+            (
+                "particles/shown.json",
+                one_particle("0 255 0", 0.0, 9.0, SPRITE),
+            ),
+        ]);
+        let at = |frame: usize| middle_of_color(&frames[frame], 64, 1).expect("the green dot");
+        assert!((at(0) - 12.0).abs() < 1.0, "starts at {}", at(0));
+        assert!(
+            (at(10) - at(1) - 27.0).abs() < 1.0,
+            "{} to {}",
+            at(1),
+            at(10)
+        );
+        assert!(frames.iter().all(|f| middle_of_color(f, 64, 0).is_none()));
+    }
+
+    #[test]
+    fn children_appear_where_a_particle_starts_and_where_it_ends() {
+        let children = format!(
+            r#"{SPRITE}, "children": [
+                {{ "type": "eventspawn", "name": "particles/start.json" }},
+                {{ "type": "eventdeath", "name": "particles/end.json" }},
+                {{ "type": "eventdeath", "name": "particles/never.json", "probability": 0 }}
+            ]"#
+        );
+        let frames = run_particles(&[
+            (
+                "particles/top.json",
+                one_particle("255 0 0", 60.0, 0.55, &children),
+            ),
+            (
+                "particles/start.json",
+                one_particle("0 255 0", 0.0, 9.0, SPRITE),
+            ),
+            (
+                "particles/end.json",
+                one_particle("0 0 255", 0.0, 9.0, SPRITE),
+            ),
+            (
+                "particles/never.json",
+                one_particle("0 255 0", 0.0, 9.0, SPRITE),
+            ),
+        ]);
+        assert!(middle_of_color(&frames[4], 64, 0).is_some());
+        assert_eq!(middle_of_color(&frames[4], 64, 2), None);
+        let last = &frames[10];
+        assert_eq!(middle_of_color(last, 64, 0), None);
+        let (start, end) = (middle_of_color(last, 64, 1), middle_of_color(last, 64, 2));
+        assert!((start.expect("green") - 12.0).abs() < 3.0, "{start:?}");
+        assert!((end.expect("blue") - 45.0).abs() < 4.0, "{end:?}");
+    }
+
+    #[test]
+    fn only_a_child_in_world_space_leaves_its_particles_behind() {
+        for (flags, moves) in [(0, 27.0), (1, 0.0)] {
+            let child = r#""renderer": [], "children": [
+                { "type": "eventfollow", "name": "particles/trail.json" }
+            ]"#;
+            let trail = format!(r#"{SPRITE}, "flags": {flags}"#);
+            let frames = run_particles(&[
+                (
+                    "particles/top.json",
+                    one_particle("255 0 0", 30.0, 9.0, child),
+                ),
+                (
+                    "particles/trail.json",
+                    one_particle("0 255 0", 0.0, 9.0, &trail),
+                ),
+            ]);
+            let at = |frame: usize| middle_of_color(&frames[frame], 64, 1).expect("the trail");
+            assert!(
+                (at(10) - at(1) - moves).abs() < 1.0,
+                "{flags}: {} to {}",
+                at(1),
+                at(10)
+            );
+        }
+    }
+
     #[test]
     fn parts_that_let_the_eyes_through_are_drawn_after_them() {
         let blends = |blending: Option<&str>| {

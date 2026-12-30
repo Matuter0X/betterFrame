@@ -105,12 +105,12 @@ jobs:
       - name: Upload release assets to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: frame-rust ${{ github.ref_name }}
+          name: betterFrame ${{ github.ref_name }}
+          body_path: docs/releases/betterFrame-${{ github.ref_name }}.md
           files: |
             dist/frame-rust-*-win64-setup.msi
             dist/frame-rust-*-win64-portable.zip
             dist/SHA256SUMS.txt
-          generate_release_notes: true
           # 3.2.0 is checked by hand before it is offered to the in-app updater.
           prerelease: ${{ github.ref_name == 'v3.8.0' }}
 

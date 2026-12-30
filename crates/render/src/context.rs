@@ -159,9 +159,16 @@ impl GpuContext {
             }
         };
 
+        // The tests open and close many devices at once. The debug layer of Direct3D 12 then loses
+        // track of descriptor heaps that still exist, and ended one run in six (exception 0x87D).
+        let flags = if cfg!(all(test, windows)) {
+            wgpu::InstanceFlags::empty()
+        } else {
+            wgpu::InstanceFlags::default()
+        };
         let desc = wgpu::InstanceDescriptor {
             backends,
-            flags: wgpu::InstanceFlags::default(),
+            flags,
             memory_budget_thresholds: wgpu::MemoryBudgetThresholds::default(),
             backend_options,
             display: None,

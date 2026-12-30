@@ -152,9 +152,12 @@ pub struct ParticleChild {
     /// Local child Euler angles `"x y z"`.
     #[serde(default, deserialize_with = "crate::flex::opt_string")]
     pub angles: Option<String>,
-    /// Maximum child particle count.
+    /// Maximum number of copies at the same time, for the event types (default `10`).
     #[serde(default, deserialize_with = "crate::flex::opt_u32")]
     pub maxcount: Option<u32>,
+    /// Chance that an event makes a copy (default `1.0`).
+    #[serde(default, deserialize_with = "crate::flex::opt_f32")]
+    pub probability: Option<f32>,
 }
 
 /// Parsed per-instance multiplier overrides from `scene.json` `objects[i].instanceoverride`.

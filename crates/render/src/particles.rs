@@ -369,6 +369,23 @@ pub struct ParticleFrameContext {
     pub cursor_world: Option<[f32; 3]>,
 }
 
+impl ParticleFrameContext {
+    /// The same frame for a system placed inside this one.
+    fn inside(&self, origin: [f32; 3], angles: [f32; 3], scale: [f32; 3]) -> Self {
+        let model = mat4_mul(self.model, mat4_trs(origin, angles, scale));
+        Self {
+            mvp: mat4_mul(self.vp, model),
+            model,
+            vp: self.vp,
+            eye_position: self.eye_position,
+            view_right: self.view_right,
+            view_up: self.view_up,
+            view_forward: self.view_forward,
+            cursor_world: self.cursor_world,
+        }
+    }
+}
+
 /// Per-corner vertex for custom translated WE particle shaders (`shaders/particle.{vert,frag}` etc.).
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
@@ -948,6 +965,8 @@ impl FastRng {
 
 #[derive(Debug, Clone)]
 struct LiveParticle {
+    /// Its number in its system. They stay in this order in the list.
+    id: u64,
     pos: [f32; 3],
     vel: [f32; 3],
     rot_z: f32,
@@ -1014,7 +1033,20 @@ enum RendererKind {
 struct ParticleSimState {
     particles: Vec<LiveParticle>,
     emit_accum: Vec<f32>,
-    did_burst: bool,
+    /// Emitters that have already sent their burst.
+    fired: Vec<bool>,
+    /// Seconds that the system has run, for the delay and duration of the emitters.
+    age: f32,
+    /// The particle it follows is gone: nothing more comes out.
+    stopped: bool,
+    /// The particle that a copy of an event child belongs to, as seen from that copy.
+    parent: Option<LiveParticle>,
+    /// Particles that ended in the last step, if a child waits for that.
+    died: Vec<LiveParticle>,
+    /// Copies of each of the event children, parallel to `ParticleLayer::events`.
+    copies: Vec<Vec<EventCopy>>,
+    /// Where the particles of each copy end, in the shared list that is only for drawing.
+    groups: Vec<usize>,
     /// Particles emitted so far, for initializers that place them in order.
     emitted: u64,
     sim_time: f32,
@@ -1024,6 +1056,142 @@ struct ParticleSimState {
     scratch_custom_verts: Vec<ParticleCustomVertex>,
     scratch_ubo: Vec<u8>,
     last_ubo: Option<[u8; std::mem::size_of::<ParticleUniforms>()]>,
+}
+
+impl ParticleSimState {
+    fn new(emitters: usize, events: usize, capacity: usize, seed: u64) -> Self {
+        Self {
+            particles: Vec::with_capacity(capacity),
+            emit_accum: vec![0.0; emitters],
+            fired: vec![false; emitters],
+            age: 0.0,
+            stopped: false,
+            parent: None,
+            died: Vec::new(),
+            copies: (0..events).map(|_| Vec::new()).collect(),
+            groups: Vec::new(),
+            emitted: 0,
+            sim_time: 0.0,
+            last_render_time: None,
+            rng: FastRng::new(seed),
+            scratch_instances: Vec::with_capacity(capacity),
+            scratch_custom_verts: Vec::new(),
+            scratch_ubo: Vec::new(),
+            last_ubo: None,
+        }
+    }
+}
+
+/// When a copy of a child system appears.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum EventKind {
+    /// With its parent system, which is a copy itself.
+    Attached,
+    /// With each new particle. It moves along and stops when the particle ends.
+    Follow,
+    /// Where a particle appears. It stays there.
+    Spawn,
+    /// Where a particle ends.
+    Death,
+}
+
+/// A child system that runs once per particle of its parent. The copies are only simulations: they
+/// share the buffers of `layer`, whose own state is the list of everything that they draw.
+struct EventChild {
+    layer: ParticleLayer,
+    kind: EventKind,
+    local_origin: [f32; 3],
+    local_scale: [f32; 3],
+    local_angles: [f32; 3],
+    /// Turns directions of the parent system into directions of this one.
+    from_parent: [f32; 16],
+    max_copies: usize,
+    probability: f32,
+    last_count: Cell<u32>,
+}
+
+struct EventCopy {
+    /// Number of the particle that it moves with.
+    follows: Option<u64>,
+    /// Where it is in the parent system.
+    anchor: [f32; 3],
+    state: ParticleSimState,
+}
+
+/// Most copies of one child that can run at the same time, those inside other copies included.
+const MAX_EVENT_COPIES: usize = 1024;
+/// Most particles that all copies of one child draw together.
+const MAX_EVENT_PARTICLES: usize = 8192;
+
+impl EventChild {
+    /// A copy at the place of `source`, already run for the start time of its preset.
+    fn copy_at(&self, source: &LiveParticle, seed: u64) -> EventCopy {
+        let mut state = self.layer.fresh_state(seed);
+        state.parent = Some(self.seen_from_here(source));
+        let mut left = self.layer.start_time;
+        while left > 1e-5 {
+            let dt = left.min(1.0 / 30.0);
+            left -= dt;
+            self.layer.step(&mut state, dt, None, [0.0; 3]);
+        }
+        EventCopy {
+            follows: (self.kind == EventKind::Follow).then_some(source.id),
+            anchor: source.pos,
+            state,
+        }
+    }
+
+    fn seen_from_here(&self, particle: &LiveParticle) -> LiveParticle {
+        LiveParticle {
+            vel: turn(&self.from_parent, particle.vel),
+            ..particle.clone()
+        }
+    }
+
+    /// `moved` is how far the copy went in its parent system since the last step.
+    fn step_copy(
+        &self,
+        copy: &mut EventCopy,
+        dt: f32,
+        cursor_local: Option<[f32; 3]>,
+        moved: [f32; 3],
+    ) {
+        let cursor = cursor_local.map(|cursor| {
+            let from_copy =
+                std::array::from_fn(|i| cursor[i] - self.local_origin[i] - copy.anchor[i]);
+            turn(&self.from_parent, from_copy)
+        });
+        let moved = turn(&self.from_parent, moved);
+        self.layer.step(&mut copy.state, dt, cursor, moved);
+    }
+}
+
+/// Applies the rotation and scale of a matrix, not its translation.
+fn turn(m: &[f32; 16], v: [f32; 3]) -> [f32; 3] {
+    std::array::from_fn(|i| m[i] * v[0] + m[4 + i] * v[1] + m[8 + i] * v[2])
+}
+
+/// What `inheritinitialvaluefromevent` and `inheritvaluefromevent` copy from the parent particle.
+fn inherit(p: &mut LiveParticle, parent: &LiveParticle, input: Option<&str>) {
+    let input = input.unwrap_or("setcolor").to_ascii_lowercase();
+    let multiply = input.starts_with("multiply");
+    let combine = |own: f32, other: f32| if multiply { own * other } else { other };
+    if input.contains("color") {
+        p.color = std::array::from_fn(|i| combine(p.color[i], parent.color[i]));
+    }
+    if input.contains("opacity") {
+        p.alpha = combine(p.alpha, parent.alpha);
+    }
+    match input.as_str() {
+        "setsize" | "multiplysize" => p.size = combine(p.size, parent.size),
+        "setvelocity" => p.vel = parent.vel,
+        "addvelocity" => p.vel = std::array::from_fn(|i| p.vel[i] + parent.vel[i]),
+        "setrotation" => p.rot_z = parent.rot_z,
+        "addrotation" => p.rot_z += parent.rot_z,
+        "setangularvelocity" => p.ang_vel_z = parent.ang_vel_z,
+        "addangularvelocity" => p.ang_vel_z += parent.ang_vel_z,
+        _ => {}
+    }
 }
 
 struct ChildParticleLayer {
@@ -1114,6 +1282,14 @@ pub struct ParticleLayer {
     pub alpha: f32,
 
     max_count: usize,
+    /// Particles that fit in the buffers: more than `max_count` if its copies share them.
+    draw_max: usize,
+    /// It is a child whose copies run by themselves; this is only what they have in common.
+    is_event: bool,
+    /// The preset has no renderer and only carries its children.
+    hidden: bool,
+    /// Seconds that a new copy has already run.
+    start_time: f32,
     count_mult: f32,
     avg_lifetime: f32,
     speed_mult: f32,
@@ -1140,6 +1316,8 @@ pub struct ParticleLayer {
     emitter_cps: Vec<u32>,
     /// `(speedmin, speedmax)` away from the emitter center, parallel to `emitters`.
     emitter_speeds: Vec<(f32, f32)>,
+    /// `(delay, duration)` in seconds, parallel to `emitters`. A duration of 0 has no end.
+    emitter_times: Vec<(f32, f32)>,
     /// Control point rotations from `instanceoverride.controlpointangle<N>`: `(id, base, track)`.
     cp_angles: Vec<(u32, [f32; 3], Option<TimelineTrack>)>,
     initializers: Vec<ParticleEntry>,
@@ -1168,6 +1346,7 @@ pub struct ParticleLayer {
     custom_shader: Option<ParticleCustomShader>,
     last_self_count: Cell<u32>,
     children: Vec<ChildParticleLayer>,
+    events: Vec<EventChild>,
 }
 
 impl ParticleLayer {
@@ -1227,6 +1406,7 @@ impl ParticleLayer {
             refract_bg_rt,
             density_scale,
             seed,
+            None,
             0,
         )
     }
@@ -1259,6 +1439,8 @@ impl ParticleLayer {
         refract_bg_rt: Option<&Arc<GpuTexture>>,
         density_scale: f32,
         seed: u64,
+        // Copies that there can be of it, if it belongs to the particles of another system.
+        event_copies: Option<usize>,
         depth: u8,
     ) -> Option<(Self, bool)> {
         if depth > 4 {
@@ -1376,6 +1558,9 @@ impl ParticleLayer {
         // The count override of the object changes how many come out, not how many fit: counted in
         // Wallpaper Engine with overrides of 0.5 and 3. Only the density setting changes both.
         let max_count = effective_particle_max_count(base_max, density);
+        let draw_max = event_copies.map_or(max_count, |copies| {
+            (max_count * copies).clamp(max_count, MAX_EVENT_PARTICLES.max(max_count))
+        });
         let avg_lifetime = def
             .initializer
             .iter()
@@ -1402,6 +1587,18 @@ impl ParticleLayer {
                     e.get_f32("speedmin").unwrap_or(0.0),
                     e.get_f32("speedmax").unwrap_or(0.0),
                 )
+            })
+            .collect();
+        let emitter_times = def
+            .emitter
+            .iter()
+            .map(|e| {
+                // Only the copies of a child need an end to go away.
+                let time = |key| match event_copies {
+                    Some(_) => e.get_f32(key).unwrap_or(0.0).max(0.0),
+                    None => 0.0,
+                };
+                (time("delay"), time("duration"))
             })
             .collect();
         let cp_angles = parse_control_point_angles(instance_override);
@@ -1615,7 +1812,7 @@ impl ParticleLayer {
                 renderer_kind,
                 RendererKind::SpriteTrail { .. } | RendererKind::RopeTrail { .. }
             ),
-            max_count.max(1),
+            draw_max.max(1),
             target_format,
             blend,
             depth_stencil.clone(),
@@ -1654,7 +1851,7 @@ impl ParticleLayer {
 
         let instance_buffer = gpu.device().create_buffer(&wgpu::BufferDescriptor {
             label: Some(&format!("particle-inst-{name}")),
-            size: (instance_capacity(renderer_kind, max_count) * size_of::<ParticleInstance>())
+            size: (instance_capacity(renderer_kind, draw_max) * size_of::<ParticleInstance>())
                 as u64,
             usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -1668,19 +1865,33 @@ impl ParticleLayer {
         let emit_len = emitters.len();
         // Load static child particle systems (`children: [{ name: "particles/..." }]`),
         // e.g. `magic_charge_rays.json` under `magic_charge.json` and `snowstormfog.json` under `snowstorm.json`.
+        // The others start with the particles of this system, once for each.
         let mut children = Vec::new();
+        let mut events = Vec::new();
         if let Some(child_defs) = def.children.as_ref() {
             for (ci, child_def) in child_defs.iter().enumerate() {
                 if child_def.name.is_empty() {
                     continue;
                 }
-                let is_static_child = child_def
-                    .child_type
-                    .as_deref()
-                    .is_none_or(|t| t.eq_ignore_ascii_case("static") || t.is_empty());
-                if !is_static_child {
-                    continue;
-                }
+                let child_type = child_def.child_type.as_deref().unwrap_or_default();
+                let kind = match child_type.to_ascii_lowercase().as_str() {
+                    "" | "static" => EventKind::Attached,
+                    "eventfollow" => EventKind::Follow,
+                    "eventspawn" => EventKind::Spawn,
+                    "eventdeath" => EventKind::Death,
+                    _ => continue,
+                };
+                let owners = event_copies.unwrap_or(1);
+                let max_copies = match kind {
+                    EventKind::Attached => 1,
+                    _ => (child_def.maxcount.unwrap_or(10) as usize)
+                        .min(MAX_EVENT_COPIES / owners)
+                        .max(1),
+                };
+                let child_copies = match kind {
+                    EventKind::Attached => event_copies,
+                    _ => Some(owners * max_copies),
+                };
                 let c_origin = child_def
                     .origin
                     .as_deref()
@@ -1713,7 +1924,7 @@ impl ParticleLayer {
                     brightness,
                     alpha,
                     instance_override,
-                    child_def.maxcount,
+                    child_def.maxcount.filter(|_| kind == EventKind::Attached),
                     user_props,
                     ortho_height,
                     perspective_fov_deg,
@@ -1726,8 +1937,24 @@ impl ParticleLayer {
                     refract_bg_rt,
                     density_scale,
                     c_seed,
+                    child_copies,
                     depth + 1,
                 ) {
+                    if child_copies.is_some() {
+                        let linear = mat4_trs([0.0; 3], c_angles, c_scale);
+                        events.push(EventChild {
+                            layer: child_layer,
+                            kind,
+                            local_origin: c_origin,
+                            local_scale: c_scale,
+                            local_angles: c_angles,
+                            from_parent: crate::puppet::invert_mat4(&linear),
+                            max_copies,
+                            probability: child_def.probability.unwrap_or(1.0),
+                            last_count: Cell::new(0),
+                        });
+                        continue;
+                    }
                     children.push(ChildParticleLayer {
                         layer: child_layer,
                         local_origin: c_origin,
@@ -1750,6 +1977,10 @@ impl ParticleLayer {
             brightness,
             alpha,
             max_count,
+            draw_max,
+            is_event: event_copies.is_some(),
+            hidden: def.renderer.is_empty() && !events.is_empty(),
+            start_time: def.starttime.unwrap_or(0.0).clamp(0.0, 10.0),
             count_mult: ov.count.max(0.01),
             avg_lifetime,
             speed_mult: ov.speed,
@@ -1783,6 +2014,7 @@ impl ParticleLayer {
             emitters,
             emitter_cps,
             emitter_speeds,
+            emitter_times,
             cp_angles,
             initializers: def.initializer,
             operators: def.operator.iter().map(ParticleOperator::new).collect(),
@@ -1807,23 +2039,12 @@ impl ParticleLayer {
             refract_amount,
             overbright,
             uses_refract,
-            state: RefCell::new(ParticleSimState {
-                particles: Vec::with_capacity(max_count),
-                emit_accum: vec![0.0; emit_len],
-                did_burst: false,
-                emitted: 0,
-                sim_time: 0.0,
-                last_render_time: None,
-                rng: FastRng::new(seed),
-                scratch_instances: Vec::with_capacity(max_count),
-                scratch_custom_verts: Vec::with_capacity(if custom_shader.is_some() {
-                    max_count * 6
-                } else {
-                    0
-                }),
-                scratch_ubo: Vec::with_capacity(256),
-                last_ubo: None,
-            }),
+            state: RefCell::new(ParticleSimState::new(
+                emit_len,
+                events.len(),
+                max_count,
+                seed,
+            )),
             bgl,
             pipeline,
             uniform_buffer,
@@ -1839,7 +2060,11 @@ impl ParticleLayer {
             custom_shader,
             last_self_count: Cell::new(0),
             children,
+            events,
         };
+        if layer.is_event {
+            return Some((layer, uploaded_bc));
+        }
 
         // Pre-warm continuous emitters (`rate > 0`) respecting `starttime` (up to 60s so slow
         // drifting clouds like dust motes reach steady-state spatial distribution); burst-only
@@ -1871,7 +2096,9 @@ impl ParticleLayer {
     /// (`REFRACT=1`), requiring a scene snapshot copy prior to drawing.
     #[must_use]
     pub fn needs_scene_capture(&self) -> bool {
-        self.uses_refract || self.children.iter().any(|c| c.layer.needs_scene_capture())
+        self.uses_refract
+            || self.children.iter().any(|c| c.layer.needs_scene_capture())
+            || self.events.iter().any(|e| e.layer.needs_scene_capture())
     }
 
     /// Spawns a fresh runtime particle instance sharing this template's compiled pipeline and texture
@@ -1931,7 +2158,7 @@ impl ParticleLayer {
         });
         let instance_buffer = gpu.device().create_buffer(&wgpu::BufferDescriptor {
             label: Some(&format!("particle-dyn-inst-{name}")),
-            size: (instance_capacity(self.renderer_kind, self.max_count)
+            size: (instance_capacity(self.renderer_kind, self.draw_max)
                 * size_of::<ParticleInstance>()) as u64,
             usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -1939,7 +2166,7 @@ impl ParticleLayer {
         let custom_shader = self
             .custom_shader
             .as_ref()
-            .map(|cs| cs.clone_for_spawn(gpu, &name, self.max_count));
+            .map(|cs| cs.clone_for_spawn(gpu, &name, self.draw_max));
         let inst = Self {
             origin: [0.0; 3],
             scale: [1.0; 3],
@@ -1952,6 +2179,10 @@ impl ParticleLayer {
             brightness: self.brightness,
             alpha: self.alpha,
             max_count: self.max_count,
+            draw_max: self.draw_max,
+            is_event: self.is_event,
+            hidden: self.hidden,
+            start_time: self.start_time,
             count_mult: self.count_mult,
             avg_lifetime: self.avg_lifetime,
             speed_mult: self.speed_mult,
@@ -1971,6 +2202,7 @@ impl ParticleLayer {
             emitters: self.emitters.clone(),
             emitter_cps: self.emitter_cps.clone(),
             emitter_speeds: self.emitter_speeds.clone(),
+            emitter_times: self.emitter_times.clone(),
             cp_angles: self.cp_angles.clone(),
             initializers: self.initializers.clone(),
             operators: self.operators.clone(),
@@ -1984,17 +2216,13 @@ impl ParticleLayer {
             overbright: self.overbright,
             uses_refract: self.uses_refract,
             state: RefCell::new(ParticleSimState {
-                particles: Vec::with_capacity(self.max_count.min(64)),
-                emit_accum: vec![0.0; self.emitters.len()],
-                did_burst: false,
-                emitted: 0,
-                sim_time: 0.0,
                 last_render_time: Some(spawn_time),
-                rng: FastRng::new(seed),
-                scratch_instances: Vec::with_capacity(self.max_count.min(64)),
-                scratch_custom_verts: Vec::new(),
-                scratch_ubo: Vec::new(),
-                last_ubo: None,
+                ..ParticleSimState::new(
+                    self.emitters.len(),
+                    self.events.len(),
+                    self.max_count.min(64),
+                    seed,
+                )
             }),
             bgl: Arc::clone(&self.bgl),
             pipeline: Arc::clone(&self.pipeline),
@@ -2023,9 +2251,26 @@ impl ParticleLayer {
                     last_count: Cell::new(0),
                 })
                 .collect(),
+            events: self
+                .events
+                .iter()
+                .enumerate()
+                .map(|(index, event)| EventChild {
+                    layer: event.layer.spawn_instance(
+                        gpu,
+                        format!("{name}::event{index}"),
+                        spawn_time,
+                        seed,
+                    ),
+                    last_count: Cell::new(0),
+                    ..*event
+                })
+                .collect(),
             name,
         };
-        inst.step_once(0.0, None);
+        if !inst.is_event {
+            inst.step_once(0.0, None);
+        }
         inst
     }
 
@@ -2037,6 +2282,7 @@ impl ParticleLayer {
         self.custom_shader.is_some()
             || self.resolved_cps.iter().any(|&(_, lock, _)| lock)
             || self.children.iter().any(|c| c.layer.uses_cursor())
+            || self.events.iter().any(|e| e.layer.uses_cursor())
     }
 
     /// Sets the color of the particles born from now on (a scripted `instanceoverride.colorn`).
@@ -2045,9 +2291,12 @@ impl ParticleLayer {
         for child in &self.children {
             child.layer.set_color_override(color);
         }
+        for event in &self.events {
+            event.layer.set_color_override(color);
+        }
     }
 
-    /// Returns the number of live instances ready to draw (including attached static children).
+    /// Returns the number of live instances ready to draw (including those of its children).
     pub fn update_and_upload(
         &self,
         gpu: &GpuContext,
@@ -2058,24 +2307,73 @@ impl ParticleLayer {
         self.last_self_count.set(self_count);
         let mut total = self_count;
         for child in &self.children {
-            let local_m = mat4_trs(child.local_origin, child.local_angles, child.local_scale);
-            let child_model = mat4_mul(frame.model, local_m);
-            let child_mvp = mat4_mul(frame.vp, child_model);
-            let child_frame = ParticleFrameContext {
-                mvp: child_mvp,
-                model: child_model,
-                vp: frame.vp,
-                eye_position: frame.eye_position,
-                view_right: frame.view_right,
-                view_up: frame.view_up,
-                view_forward: frame.view_forward,
-                cursor_world: frame.cursor_world,
-            };
+            let child_frame =
+                frame.inside(child.local_origin, child.local_angles, child.local_scale);
             let c = child.layer.update_and_upload(gpu, &child_frame, time_sec);
             child.last_count.set(c);
             total = total.saturating_add(c);
         }
+        if !self.events.is_empty() {
+            let state = self.state.borrow();
+            let own = [(&*state, [0.0; 3])];
+            total = total.saturating_add(self.upload_events(gpu, frame, time_sec, &own));
+        }
         total
+    }
+
+    /// Uploads the particles of the event children of `owners`: this system, or every copy of it
+    /// with its place in the space that they share.
+    fn upload_events(
+        &self,
+        gpu: &GpuContext,
+        frame: &ParticleFrameContext,
+        time_sec: f32,
+        owners: &[(&ParticleSimState, [f32; 3])],
+    ) -> u32 {
+        let mut total = 0u32;
+        for (index, event) in self.events.iter().enumerate() {
+            let mut copies = Vec::new();
+            for (owner, offset) in owners {
+                for copy in &owner.copies[index] {
+                    let at = std::array::from_fn(|i| offset[i] + copy.anchor[i]);
+                    copies.push((&copy.state, turn(&event.from_parent, at)));
+                }
+            }
+            event.last_count.set(0);
+            if copies.is_empty() {
+                continue;
+            }
+            let layer = &event.layer;
+            let frame = frame.inside(event.local_origin, event.local_angles, event.local_scale);
+            layer.note_object_scale(&frame);
+            {
+                let mut shared = layer.state.borrow_mut();
+                let shared = &mut *shared;
+                shared.particles.clear();
+                shared.groups.clear();
+                for (state, offset) in &copies {
+                    shared.particles.extend(state.particles.iter().map(|p| {
+                        let pos = std::array::from_fn(|i| p.pos[i] + offset[i]);
+                        LiveParticle { pos, ..p.clone() }
+                    }));
+                    shared.groups.push(shared.particles.len());
+                }
+            }
+            let own = layer.upload_particles(gpu, &frame, time_sec);
+            layer.last_self_count.set(own);
+            let count = own.saturating_add(layer.upload_events(gpu, &frame, time_sec, &copies));
+            event.last_count.set(count);
+            total = total.saturating_add(count);
+        }
+        total
+    }
+
+    fn note_object_scale(&self, frame: &ParticleFrameContext) {
+        if self.world_space {
+            let [m0, m1, m2, _, m4, m5, m6, ..] = frame.model;
+            let scale = (length3([m0, m1, m2]) * length3([m4, m5, m6])).sqrt();
+            self.object_scale.set(scale.max(1e-3));
+        }
     }
 
     fn update_and_upload_self(
@@ -2100,11 +2398,7 @@ impl ParticleLayer {
             dt
         };
 
-        if self.world_space {
-            let [m0, m1, m2, _, m4, m5, m6, ..] = frame.model;
-            let scale = (length3([m0, m1, m2]) * length3([m4, m5, m6])).sqrt();
-            self.object_scale.set(scale.max(1e-3));
-        }
+        self.note_object_scale(frame);
 
         if dt_total > 0.0 {
             // Particle positions live in the layer's local space, so undo its full transform
@@ -2120,7 +2414,18 @@ impl ParticleLayer {
             // time of the system, so the warm-up does not use it.
             self.advance_by(dt_total * self.rate_mult.max(0.0), cursor_local);
         }
+        self.upload_particles(gpu, frame, time_sec)
+    }
 
+    fn upload_particles(
+        &self,
+        gpu: &GpuContext,
+        frame: &ParticleFrameContext,
+        time_sec: f32,
+    ) -> u32 {
+        if self.hidden {
+            return 0;
+        }
         if let Some(ref custom) = self.custom_shader {
             let mut st = self.state.borrow_mut();
             let ParticleSimState {
@@ -2141,7 +2446,7 @@ impl ParticleLayer {
             let layer_alpha = self.alpha * self.alpha_mult;
             let mut live = 0usize;
             for p in particles.iter() {
-                if live >= self.max_count || p.alpha <= 0.001 || p.size <= 1e-5 {
+                if live >= self.draw_max || p.alpha <= 0.001 || p.size <= 1e-5 {
                     continue;
                 }
                 let p_size = p.size * 0.5;
@@ -2227,6 +2532,7 @@ impl ParticleLayer {
         }
         let ParticleSimState {
             particles,
+            groups,
             scratch_instances,
             ..
         } = &mut *st;
@@ -2239,74 +2545,83 @@ impl ParticleLayer {
             } else {
                 self.default_uv_rect
             };
-            let last = particles.len().saturating_sub(1);
-            let seg_count = last.max(1) as f32;
-            for seg_idx in 0..last {
-                let (p0, p1) = (&particles[seg_idx], &particles[seg_idx + 1]);
-                let before = particles[seg_idx.saturating_sub(1)].pos;
-                let after = particles[(seg_idx + 2).min(last)].pos;
-                let step = 1.0 / ROPE_STEPS as f32;
-                // The ribbon turns evenly from the direction at one particle to that at the next,
-                // and narrows where they differ much, as in Wallpaper Engine's shader.
-                let facing = |t: f32| {
-                    let along = catmull_rom_direction(before, p0.pos, p1.pos, after, t);
-                    let length = along[0].hypot(along[1]);
-                    let segment = [p1.pos[0] - p0.pos[0], p1.pos[1] - p0.pos[1]];
-                    if length > 1e-3 {
-                        [along[0] / length, along[1] / length]
-                    } else {
-                        let length = segment[0].hypot(segment[1]).max(1e-3);
-                        [segment[0] / length, segment[1] / length]
-                    }
-                };
-                let (first, second) = (facing(0.0), facing(1.0));
-                let turned = |t: f32| [lerp(first[0], second[0], t), lerp(first[1], second[1], t)];
-                for part in 0..ROPE_STEPS {
-                    let (from, to) = (part as f32 * step, (part + 1) as f32 * step);
-                    let mid = (from + to) * 0.5;
-                    let alpha = lerp(p0.alpha, p1.alpha, mid);
-                    // Width of the ribbon at each end, as measured in Wallpaper Engine: the size
-                    // of the particle. `particles` is oldest first, so `from` is the older end.
-                    let w0 = lerp(p0.size, p1.size, from).max(1e-3);
-                    let w1 = lerp(p0.size, p1.size, to).max(0.0);
-                    if alpha <= 0.001 || (w0 <= 1e-3 && w1 <= 1e-3) {
-                        continue;
-                    }
-                    let a = catmull_rom(before, p0.pos, p1.pos, after, from);
-                    let b = catmull_rom(before, p0.pos, p1.pos, after, to);
-                    if (b[0] - a[0]).hypot(b[1] - a[1]) <= 1e-3 {
-                        continue;
-                    }
-                    let (near, far) = (turned(from), turned(to));
-                    let w0 = w0 * near[0].hypot(near[1]).max(0.2);
-                    let w1 = w1 * far[0].hypot(far[1]).max(0.2);
-                    let rgb: [f32; 3] =
-                        std::array::from_fn(|i| lerp(p0.color[i], p1.color[i], mid));
-                    let final_rgb = if let Some((c1, c2)) = self.user_color_blend {
-                        let t = rgb[0].clamp(0.0, 1.0);
-                        std::array::from_fn(|i| lerp(c1[i], c2[i], t))
-                    } else {
-                        rgb
+            // One rope for each copy.
+            let all = [particles.len()];
+            let ends = if self.is_event { groups } else { &all[..] };
+            let starts = std::iter::once(0).chain(ends.iter().copied());
+            for (start, &end) in starts.zip(ends) {
+                let particles = &particles[start..end];
+                let last = particles.len().saturating_sub(1);
+                let seg_count = last.max(1) as f32;
+                for seg_idx in 0..last {
+                    let (p0, p1) = (&particles[seg_idx], &particles[seg_idx + 1]);
+                    let before = particles[seg_idx.saturating_sub(1)].pos;
+                    let after = particles[(seg_idx + 2).min(last)].pos;
+                    let step = 1.0 / ROPE_STEPS as f32;
+                    // The ribbon turns evenly from the direction at one particle to that at the next,
+                    // and narrows where they differ much, as in Wallpaper Engine's shader.
+                    let facing = |t: f32| {
+                        let along = catmull_rom_direction(before, p0.pos, p1.pos, after, t);
+                        let length = along[0].hypot(along[1]);
+                        let segment = [p1.pos[0] - p0.pos[0], p1.pos[1] - p0.pos[1]];
+                        if length > 1e-3 {
+                            [along[0] / length, along[1] / length]
+                        } else {
+                            let length = segment[0].hypot(segment[1]).max(1e-3);
+                            [segment[0] / length, segment[1] / length]
+                        }
                     };
-                    let inst_alpha = if self.user_color_blend.is_some() {
-                        alpha * 0.5
-                    } else {
-                        alpha
-                    };
-                    // V runs along the whole rope, so beam textures stay solid across the joints
-                    // and only fade at its ends.
-                    let v_at = |t: f32| {
-                        base_uv[1] + (base_uv[3] - base_uv[1]) * (seg_idx as f32 + t) / seg_count
-                    };
-                    let taper = (w1 / w0).clamp(0.0, 8.0);
-                    scratch_instances.push(ParticleInstance {
-                        pos_rot: [a[0], a[1], (a[2] + b[2]) * 0.5, 2.0 + taper],
-                        axis_size: [b[0], b[1], w0, 0.0],
-                        color_rgba: [final_rgb[0], final_rgb[1], final_rgb[2], inst_alpha],
-                        // The quad takes its first V at its far end.
-                        uv_rect: [base_uv[0], v_at(to), base_uv[2], v_at(from)],
-                        joint: [near[1].atan2(near[0]), far[1].atan2(far[0])],
-                    });
+                    let (first, second) = (facing(0.0), facing(1.0));
+                    let turned =
+                        |t: f32| [lerp(first[0], second[0], t), lerp(first[1], second[1], t)];
+                    for part in 0..ROPE_STEPS {
+                        let (from, to) = (part as f32 * step, (part + 1) as f32 * step);
+                        let mid = (from + to) * 0.5;
+                        let alpha = lerp(p0.alpha, p1.alpha, mid);
+                        // Width of the ribbon at each end, as measured in Wallpaper Engine: the size
+                        // of the particle. `particles` is oldest first, so `from` is the older end.
+                        let w0 = lerp(p0.size, p1.size, from).max(1e-3);
+                        let w1 = lerp(p0.size, p1.size, to).max(0.0);
+                        if alpha <= 0.001 || (w0 <= 1e-3 && w1 <= 1e-3) {
+                            continue;
+                        }
+                        let a = catmull_rom(before, p0.pos, p1.pos, after, from);
+                        let b = catmull_rom(before, p0.pos, p1.pos, after, to);
+                        if (b[0] - a[0]).hypot(b[1] - a[1]) <= 1e-3 {
+                            continue;
+                        }
+                        let (near, far) = (turned(from), turned(to));
+                        let w0 = w0 * near[0].hypot(near[1]).max(0.2);
+                        let w1 = w1 * far[0].hypot(far[1]).max(0.2);
+                        let rgb: [f32; 3] =
+                            std::array::from_fn(|i| lerp(p0.color[i], p1.color[i], mid));
+                        let final_rgb = if let Some((c1, c2)) = self.user_color_blend {
+                            let t = rgb[0].clamp(0.0, 1.0);
+                            std::array::from_fn(|i| lerp(c1[i], c2[i], t))
+                        } else {
+                            rgb
+                        };
+                        let inst_alpha = if self.user_color_blend.is_some() {
+                            alpha * 0.5
+                        } else {
+                            alpha
+                        };
+                        // V runs along the whole rope, so beam textures stay solid across the joints
+                        // and only fade at its ends.
+                        let v_at = |t: f32| {
+                            base_uv[1]
+                                + (base_uv[3] - base_uv[1]) * (seg_idx as f32 + t) / seg_count
+                        };
+                        let taper = (w1 / w0).clamp(0.0, 8.0);
+                        scratch_instances.push(ParticleInstance {
+                            pos_rot: [a[0], a[1], (a[2] + b[2]) * 0.5, 2.0 + taper],
+                            axis_size: [b[0], b[1], w0, 0.0],
+                            color_rgba: [final_rgb[0], final_rgb[1], final_rgb[2], inst_alpha],
+                            // The quad takes its first V at its far end.
+                            uv_rect: [base_uv[0], v_at(to), base_uv[2], v_at(from)],
+                            joint: [near[1].atan2(near[0]), far[1].atan2(far[0])],
+                        });
+                    }
                 }
             }
         } else {
@@ -2425,7 +2740,7 @@ impl ParticleLayer {
 
         let count = scratch_instances
             .len()
-            .min(instance_capacity(self.renderer_kind, self.max_count));
+            .min(instance_capacity(self.renderer_kind, self.draw_max));
         if count > 0 {
             gpu.queue().write_buffer(
                 &self.instance_buffer,
@@ -2441,7 +2756,7 @@ impl ParticleLayer {
         if instance_count == 0 {
             return;
         }
-        let self_count = if self.children.is_empty() {
+        let self_count = if self.children.is_empty() && self.events.is_empty() {
             instance_count
         } else {
             self.last_self_count.get()
@@ -2464,6 +2779,12 @@ impl ParticleLayer {
             let c = child.last_count.get();
             if c > 0 {
                 child.layer.record_draw(rpass, c);
+            }
+        }
+        for event in &self.events {
+            let count = event.last_count.get();
+            if count > 0 {
+                event.layer.record_draw(rpass, count);
             }
         }
     }
@@ -2548,10 +2869,131 @@ impl ParticleLayer {
     }
 
     fn step_once(&self, dt: f32, cursor_local: Option<[f32; 3]>) {
+        self.step(&mut self.state.borrow_mut(), dt, cursor_local, [0.0; 3]);
+    }
+
+    /// State of a copy that starts now, with the systems that are attached to it.
+    fn fresh_state(&self, seed: u64) -> ParticleSimState {
+        let mut state = ParticleSimState::new(self.emitters.len(), self.events.len(), 0, seed);
+        for (index, event) in self.events.iter().enumerate() {
+            if event.kind == EventKind::Attached {
+                state.copies[index].push(EventCopy {
+                    follows: None,
+                    anchor: [0.0; 3],
+                    state: event.layer.fresh_state(seed.wrapping_add(index as u64 + 1)),
+                });
+            }
+        }
+        state
+    }
+
+    /// Runs a state of this system and its event children for `dt`. `moved` is how far the system
+    /// itself went since the last step, in its own space.
+    fn step(
+        &self,
+        st: &mut ParticleSimState,
+        dt: f32,
+        cursor_local: Option<[f32; 3]>,
+        moved: [f32; 3],
+    ) {
+        if self.world_space && moved != [0.0; 3] {
+            // Those of a system in world space stay where they are when it moves on.
+            for p in &mut st.particles {
+                p.pos = std::array::from_fn(|i| p.pos[i] - moved[i]);
+                if let Some((center, _)) = &mut p.orbit {
+                    *center = std::array::from_fn(|i| center[i] - moved[i]);
+                }
+            }
+        }
+        let first_new = st.emitted;
+        self.step_particles(st, dt, cursor_local);
+        if !self.events.is_empty() {
+            self.step_events(st, dt, cursor_local, moved, first_new);
+        }
+    }
+
+    fn step_events(
+        &self,
+        st: &mut ParticleSimState,
+        dt: f32,
+        cursor_local: Option<[f32; 3]>,
+        moved: [f32; 3],
+        first_new: u64,
+    ) {
+        let ParticleSimState {
+            particles,
+            died,
+            copies,
+            rng,
+            stopped,
+            ..
+        } = st;
+        let born = &particles[particles.partition_point(|p| p.id < first_new)..];
+        for (event, copies) in self.events.iter().zip(copies) {
+            for copy in copies.iter_mut() {
+                let mut moved = moved;
+                if let Some(id) = copy.follows {
+                    if let Ok(index) = particles.binary_search_by_key(&id, |p| p.id) {
+                        let parent = &particles[index];
+                        moved = std::array::from_fn(|i| moved[i] + parent.pos[i] - copy.anchor[i]);
+                        copy.anchor = parent.pos;
+                        copy.state.parent = Some(event.seen_from_here(parent));
+                    } else {
+                        copy.follows = None;
+                        copy.state.stopped = true;
+                    }
+                }
+                if event.kind == EventKind::Attached {
+                    copy.state.stopped |= *stopped;
+                } else if copy.follows.is_none() && self.world_space {
+                    // Left behind where it is, like the particles.
+                    copy.anchor = std::array::from_fn(|i| copy.anchor[i] - moved[i]);
+                    moved = [0.0; 3];
+                }
+                event.step_copy(copy, dt, cursor_local, moved);
+            }
+            let sources = match event.kind {
+                EventKind::Attached => continue,
+                EventKind::Follow | EventKind::Spawn => born,
+                EventKind::Death => &died[..],
+            };
+            copies.retain(|copy| !event.layer.is_finished(&copy.state));
+            for source in sources {
+                if copies.len() >= event.max_copies {
+                    break;
+                }
+                if event.probability < 1.0 && rng.f01() >= event.probability {
+                    continue;
+                }
+                let mut copy = event.copy_at(source, rng.next_u64());
+                event.step_copy(&mut copy, dt, cursor_local, [0.0; 3]);
+                copies.push(copy);
+            }
+        }
+    }
+
+    /// Nothing is left of this copy and nothing more will come out of it.
+    fn is_finished(&self, st: &ParticleSimState) -> bool {
+        let emitters = self.emitters.iter().zip(&self.emitter_times).zip(&st.fired);
+        let mut waiting = emitters.filter(|((emitter, (delay, duration)), fired)| {
+            let (EmitterKind::SphereRandom { rate, .. } | EmitterKind::BoxRandom { rate, .. }) =
+                emitter;
+            let ended = *rate <= 0.0 || (*duration > 0.0 && st.age >= delay + duration);
+            !(**fired && ended)
+        });
+        st.particles.is_empty()
+            && (st.stopped || waiting.next().is_none())
+            && self.events.iter().zip(&st.copies).all(|(event, copies)| {
+                copies.iter().all(|copy| {
+                    event.kind == EventKind::Attached && event.layer.is_finished(&copy.state)
+                })
+            })
+    }
+
+    fn step_particles(&self, st: &mut ParticleSimState, dt: f32, cursor_local: Option<[f32; 3]>) {
         if self.max_count == 0 {
             return;
         }
-        let mut st = self.state.borrow_mut();
         // In Wallpaper Engine, `instanceoverride.speed` scales kinematic motion (velocity,
         // gravity, turbulence, vortex, oscillation), while emission rate and particle aging /
         // lifetime / alpha-fade run on unscaled simulation time (`rate` and `lifetime` have
@@ -2562,9 +3004,15 @@ impl ParticleLayer {
         let sim_time = st.sim_time;
 
         // 1. Emit new particles.
-        let do_burst = !st.did_burst;
-        st.did_burst = true;
+        let started = st.age;
+        st.age += dt;
         for (idx, emitter) in self.emitters.iter().enumerate() {
+            let (delay, duration) = self.emitter_times[idx];
+            let ended = duration > 0.0 && started >= delay + duration;
+            if st.stopped || st.age < delay || ended {
+                continue;
+            }
+            let do_burst = !std::mem::replace(&mut st.fired[idx], true);
             let (rate, burst) = match emitter {
                 EmitterKind::SphereRandom {
                     rate,
@@ -2618,6 +3066,15 @@ impl ParticleLayer {
                 let anchor = self
                     .place_in_line(st.emitted, cursor_local)
                     .unwrap_or(anchor);
+                if let Some(parent) = &st.parent {
+                    for init in &self.initializers {
+                        if init.name == "inheritinitialvaluefromevent" {
+                            inherit(&mut p, parent, init.get_str("input"));
+                        }
+                    }
+                    (p.base_color, p.base_alpha, p.base_size) = (p.color, p.alpha, p.size);
+                }
+                p.id = st.emitted;
                 st.emitted += 1;
                 for (pos, offset) in p.pos.iter_mut().zip(anchor) {
                     *pos += offset;
@@ -2627,6 +3084,7 @@ impl ParticleLayer {
         }
 
         // 2. Integrate operators & age particles.
+        let parent = st.parent.clone();
         for p in &mut st.particles {
             // Born all at once, those of a step moved together and drew lines in a dense system.
             let share = std::mem::replace(&mut p.share, 1.0);
@@ -2926,12 +3384,22 @@ impl ParticleLayer {
                             p.pos[2] = target[2] + dz * ratio;
                         }
                     }
+                    "inheritvaluefromevent" => {
+                        if let Some(parent) = &parent {
+                            inherit(p, parent, op.get_str("input"));
+                        }
+                    }
                     _ => {}
                 }
             }
         }
 
         // 3. Remove expired particles.
+        if self.events.iter().any(|e| e.kind == EventKind::Death) {
+            st.died.clear();
+            let ended = st.particles.iter().filter(|p| p.age >= p.lifetime);
+            st.died.extend(ended.cloned());
+        }
         st.particles.retain(|p| p.age < p.lifetime);
     }
 
@@ -3114,6 +3582,7 @@ impl ParticleLayer {
         let seed = rng.f01();
         let frame_seed = rng.next_u64() as usize;
         LiveParticle {
+            id: 0,
             pos,
             vel,
             rot_z,
