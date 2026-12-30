@@ -908,6 +908,7 @@
   "yt.errorFetchPreview": "دریافت پیش‌نمایش ویدیو انجام نشد.",
   "yt.eta": "زمان باقیمانده {eta}",
   "yt.fetchPreview": "دریافت پیش‌نمایش",
+  "yt.emptyPreview": "ویدیویی که انتخاب می‌کنید اینجا نمایش داده می‌شود",
   "yt.fetching": "در حال دریافت…",
   "yt.ffmpegFound": "ffmpeg پیدا شد.",
   "yt.ffmpegMissing": "ffmpeg پیدا نشد (کیفیت ‎HD/4K‎ بدون صدا کار می‌کند).",

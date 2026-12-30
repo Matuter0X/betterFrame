@@ -774,6 +774,7 @@
   "yt.errorFetchPreview": "No se pudo obtener la vista previa del vídeo.",
   "yt.eta": "Tiempo restante: {eta}",
   "yt.fetchPreview": "Obtener vista previa",
+  "yt.emptyPreview": "El vídeo que elijas aparece aquí",
   "yt.fetching": "Obteniendo…",
   "yt.ffmpegFound": "Se encontró ffmpeg.",
   "yt.ffmpegMissing": "No se encontró ffmpeg (HD/4K sin audio funciona).",

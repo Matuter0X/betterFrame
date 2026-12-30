@@ -739,6 +739,7 @@
   "yt.errorFetchPreview": "Không thể lấy bản xem trước của video.",
   "yt.eta": "Thời gian còn lại: {eta}",
   "yt.fetchPreview": "Lấy bản xem trước",
+  "yt.emptyPreview": "Video bạn chọn sẽ hiện ở đây",
   "yt.fetching": "Đang lấy…",
   "yt.ffmpegFound": "Đã tìm thấy ffmpeg.",
   "yt.ffmpegMissing": "Không có ffmpeg (HD/4K không tiếng vẫn dùng được).",

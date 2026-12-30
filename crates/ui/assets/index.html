@@ -834,11 +834,12 @@
           <div class="page-head-row">
             <div>
               <h1 class="page-title" data-i18n="yt.title">Import from YouTube</h1>
-              <p class="page-sub" data-i18n-html="yt.subtitle">Paste a YouTube video link to download it locally into your library via your external <code>yt-dlp</code> installation.</p>
+              <p class="page-subtitle" data-i18n-html="yt.subtitle">Paste a YouTube video link to download it locally into your library via your external <code>yt-dlp</code> installation.</p>
             </div>
             <button class="win-btn btn-sm" id="yt-btn-recheck" title="Re-check whether external yt-dlp and ffmpeg are installed" data-i18n="yt.recheckTools" data-i18n-title="yt.recheckToolsTitle">Recheck Tools</button>
           </div>
 
+          <div class="yt-layout">
           <div class="yt-status-banner is-checking" id="yt-tool-banner">
             <div class="yt-status-text">
               <strong id="yt-tool-title" data-i18n="yt.checkingTools">Checking external tools…</strong>
@@ -851,6 +852,7 @@
             </div>
           </div>
 
+          <div class="yt-main">
           <div class="yt-card">
             <label class="yt-label" for="yt-url-input" data-i18n="yt.urlLabel">YouTube Video URL</label>
             <div class="yt-url-row">
@@ -943,10 +945,19 @@
             <div class="ws-dl-meta" id="yt-prog-meta" data-i18n="download.preparing">Preparing download…</div>
           </div>
 
+          <div class="yt-empty">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="6" y="14" width="52" height="36" rx="8"/><path d="M27 25.5V38.5L38.5 32Z" stroke-linejoin="round"/>
+            </svg>
+            <p data-i18n="yt.emptyPreview">The video you choose appears here</p>
+          </div>
+          </div>
+
           <p class="yt-disclaimer" data-i18n-html="yt.disclaimer">
             <code>betterFrame</code> is not affiliated with Google or YouTube and does not bundle <code>yt-dlp</code>.
             Only <code>https://</code> youtube.com / youtu.be video URLs are accepted. You are responsible for respecting copyright and YouTube's Terms of Service.
           </p>
+          </div>
         </div>
       </main>
 
@@ -970,11 +981,13 @@
             </div>
           </div>
 
-          <section class="win-card">
-            <div class="monitor-canvas" id="monitor-canvas"></div>
-          </section>
+          <div class="displays-layout" id="displays-layout">
+            <section class="win-card">
+              <div class="monitor-canvas" id="monitor-canvas"></div>
+            </section>
 
-          <div class="displays-list" id="displays-list"></div>
+            <div class="displays-list" id="displays-list"></div>
+          </div>
         </div>
       </main>
 
@@ -1018,7 +1031,7 @@
 
       <!-- View 4: Windows 11 Settings -->
       <main class="view view-scroll" id="view-settings">
-        <div class="page-container settings-narrow">
+        <div class="page-container">
           <div class="page-head-row">
             <div>
               <h1 class="page-title" data-i18n="settings.title">Settings</h1>
@@ -1031,6 +1044,7 @@
             </div>
           </div>
 
+          <div class="settings-layout">
           <nav class="settings-subnav" id="settings-subnav" role="tablist" aria-label="Settings Categories" data-i18n-aria-label="settings.categoriesAria">
             <button class="settings-subtab is-active" data-settings-tab="quality" role="tab" aria-selected="true" data-i18n="settings.tab.quality">Quality &amp; Performance</button>
             <button class="settings-subtab" data-settings-tab="playback" role="tab" aria-selected="false" data-i18n="settings.tab.playback">Playback &amp; Rules</button>
@@ -1038,7 +1052,7 @@
             <button class="settings-subtab" data-settings-tab="system" role="tab" aria-selected="false" data-i18n="settings.tab.system">Library &amp; System</button>
           </nav>
 
-          <section class="settings-pane" data-settings-pane="quality">
+          <section class="settings-pane is-one-group" data-settings-pane="quality">
           <div class="settings-group-label" data-i18n="settings.group.graphics">Graphics</div>
           <div class="settings-stack">
             <div class="win-setting-card">
@@ -1128,6 +1142,8 @@
               <label class="win-toggle"><input type="checkbox" id="set-bloom" checked /><span class="win-toggle-track"></span></label>
             </div>
 
+          </div>
+          <div class="settings-stack">
             <div class="win-setting-card">
               <div class="setting-lead">
                 <svg class="setting-ico" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35">
@@ -1198,6 +1214,7 @@
           </section>
 
           <section class="settings-pane" data-settings-pane="playback" hidden>
+          <div class="settings-col">
           <div class="settings-group-label" data-i18n="settings.group.display">Display</div>
           <div class="settings-stack">
             <div class="win-setting-card">
@@ -1381,7 +1398,8 @@
               <label class="win-toggle"><input type="checkbox" id="set-smooth-transition" checked /><span class="win-toggle-track"></span></label>
             </div>
           </div>
-
+          </div>
+          <div class="settings-col">
           <div class="settings-group-label" data-i18n="settings.group.audio">Audio</div>
           <div class="settings-stack">
             <div class="win-setting-card">
@@ -1492,10 +1510,12 @@
               <ul class="dir-list" id="app-rules-list"></ul>
             </div>
           </div>
+          </div>
           </section>
 
-          <section class="settings-pane" data-settings-pane="playlists" hidden>
+          <section class="settings-pane is-one-group" data-settings-pane="playlists" hidden>
           <div class="settings-group-label" data-i18n="settings.group.hotkeys">Global Keyboard Shortcuts</div>
+          <div class="settings-col">
           <div class="settings-stack">
             <div class="win-setting-card">
               <div class="setting-lead">
@@ -1515,8 +1535,11 @@
               <div class="hotkey-row"><span data-i18n="settings.hotkey.next">Next wallpaper in playlist</span><kbd class="kbd-badge">Ctrl + Alt + N</kbd></div>
               <div class="setting-desc" data-linux-only hidden data-i18n="settings.hotkey.gnomeNote">On GNOME, global shortcuts need version 48 or newer.</div>
             </div>
-
-            <div class="win-setting-card is-column" data-windows-only>
+          </div>
+          </div>
+          <div class="settings-col" data-windows-only>
+          <div class="settings-stack">
+            <div class="win-setting-card is-column">
               <div class="setting-row-top">
                 <div>
                   <div class="setting-title" data-i18n="settings.shortcuts">Your shortcuts</div>
@@ -1527,9 +1550,11 @@
               <button type="button" class="win-btn btn-sm shortcut-add" id="btn-add-shortcut" data-i18n="settings.shortcutAdd">Add shortcut</button>
             </div>
           </div>
+          </div>
           </section>
 
           <section class="settings-pane" data-settings-pane="system" hidden>
+          <div class="settings-col">
           <div class="settings-group-label" data-i18n="settings.group.language">Language</div>
           <div class="settings-stack">
             <div class="win-setting-card">
@@ -1652,7 +1677,8 @@
               <label class="win-toggle"><input type="checkbox" id="set-sync-win-lockscreen" /><span class="win-toggle-track"></span></label>
             </div>
           </div>
-
+          </div>
+          <div class="settings-col">
           <div class="settings-group-label" data-i18n="settings.group.library">Library &amp; Wallpaper Engine Assets</div>
           <div class="settings-stack">
             <div class="win-setting-card is-column">
@@ -1748,7 +1774,9 @@
               <button class="win-btn" id="btn-open-logs" data-i18n="settings.openLogs">Open Logs Folder</button>
             </div>
           </div>
+          </div>
           </section>
+          </div>
         </div>
       </main>
 

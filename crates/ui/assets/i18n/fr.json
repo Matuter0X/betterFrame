@@ -908,6 +908,7 @@
   "yt.errorFetchPreview": "Impossible de récupérer l’aperçu de la vidéo.",
   "yt.eta": "Temps restant : {eta}",
   "yt.fetchPreview": "Récupérer l’aperçu",
+  "yt.emptyPreview": "La vidéo choisie s’affiche ici",
   "yt.fetching": "Récupération…",
   "yt.ffmpegFound": "ffmpeg trouvé.",
   "yt.ffmpegMissing": "Pas de ffmpeg (HD/4K sans son possible).",

@@ -701,6 +701,7 @@
   "yt.errorFetchPreview": "تعذّر جلب معاينة الفيديو.",
   "yt.eta": "الوقت المتبقي {eta}",
   "yt.fetchPreview": "جلب المعاينة",
+  "yt.emptyPreview": "يظهر هنا الفيديو الذي تختاره",
   "yt.fetching": "جارٍ الجلب…",
   "yt.ffmpegFound": "تم العثور على ffmpeg.",
   "yt.ffmpegMissing": "ffmpeg غير موجود (HD/4K دون صوت يعمل).",

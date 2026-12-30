@@ -935,6 +935,7 @@
   "yt.errorFetchPreview": "Не удалось получить предпросмотр видео.",
   "yt.eta": "Осталось {eta}",
   "yt.fetchPreview": "Получить предпросмотр",
+  "yt.emptyPreview": "Здесь появится выбранное видео",
   "yt.fetching": "Получение…",
   "yt.ffmpegFound": "ffmpeg найден.",
   "yt.ffmpegMissing": "ffmpeg не найден (HD/4K без звука работает).",

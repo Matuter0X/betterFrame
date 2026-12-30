@@ -752,6 +752,7 @@
   "yt.errorFetchPreview": "Video önizlemesi alınamadı.",
   "yt.eta": "Kalan {eta}",
   "yt.fetchPreview": "Önizleme Getir",
+  "yt.emptyPreview": "Seçtiğiniz video burada görünür",
   "yt.fetching": "Getiriliyor…",
   "yt.ffmpegFound": "ffmpeg bulundu.",
   "yt.ffmpegMissing": "ffmpeg yok (sessiz HD/4K çalışır).",

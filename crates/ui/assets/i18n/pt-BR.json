@@ -739,6 +739,7 @@
   "yt.errorFetchPreview": "Não foi possível visualizar o vídeo.",
   "yt.eta": "Tempo restante: {eta}",
   "yt.fetchPreview": "Obter visualização",
+  "yt.emptyPreview": "O vídeo escolhido aparece aqui",
   "yt.fetching": "Obtendo…",
   "yt.ffmpegFound": "ffmpeg foi encontrado.",
   "yt.ffmpegMissing": "Nenhum ffmpeg encontrado (HD/4K sem áudio funciona).",

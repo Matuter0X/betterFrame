@@ -4008,6 +4008,9 @@
     const spanW = Math.max(1, maxX - minX);
     const spanH = Math.max(1, maxY - minY);
     const pad = 28;
+    // The map takes the shape of the arrangement. Set before measuring: tiles are placed in pixels.
+    canvas.style.setProperty("--span", (spanW / spanH).toFixed(3));
+    document.getElementById("displays-layout").classList.toggle("is-single", state.monitors.length === 1);
     const cw = Math.max(300, canvas.clientWidth || 720) - pad * 2;
     const ch = Math.max(180, canvas.clientHeight || 290) - pad * 2;
     const scale = Math.min(cw / spanW, ch / spanH);

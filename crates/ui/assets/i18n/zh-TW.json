@@ -878,6 +878,7 @@
   "yt.errorFetchPreview": "無法獲取影片預覽。",
   "yt.eta": "預計剩餘 {eta}",
   "yt.fetchPreview": "獲取預覽",
+  "yt.emptyPreview": "您選擇的影片會顯示在這裡",
   "yt.fetching": "正在獲取…",
   "yt.ffmpegFound": "已找到 ffmpeg。",
   "yt.ffmpegMissing": "未找到 ffmpeg（HD/4K 無聲影片可正常使用）。",
