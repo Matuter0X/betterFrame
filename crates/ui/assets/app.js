@@ -3053,6 +3053,66 @@
     }
   }
 
+  // ---------------- Motion (timings: tokens.css)
+  const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /** Runs an animation with one of the timing tokens. The style sheet's rule for reduced motion
+   *  does not reach `animate`, so it is asked here. */
+  function play(el, frames, token, options) {
+    if (lessMotion.matches) return;
+    const css = getComputedStyle(document.documentElement);
+    el.animate(frames, {
+      duration: parseFloat(css.getPropertyValue(token)) || 200,
+      easing: css.getPropertyValue("--ease-out").trim() || "ease-out",
+      ...options,
+    });
+  }
+
+  function riseIn(el) {
+    play(el, [{ opacity: 0, transform: "translateY(6px)" }, {}], "--t-mid");
+  }
+
+  /** Runs `change` on a grid. Cards on screen glide from their old place to the new one, and cards
+   *  that come in fade in. Those out of sight, before or after, are not animated. */
+  function moveCards(grid, change) {
+    const area = grid.closest(".grid-scroll").getBoundingClientRect();
+    const wasEmpty = !grid.firstElementChild;
+    if (lessMotion.matches || !area.height || wasEmpty) { change(); return; }
+    const onScreen = () => {
+      const places = new Map();
+      for (const card of grid.children) {
+        const box = card.getBoundingClientRect();
+        if (box.bottom > area.top && box.top < area.bottom) places.set(card, box);
+      }
+      return places;
+    };
+    const before = onScreen();
+    // The places just read include a glide that is still running; the new one starts from there.
+    for (const card of before.keys()) {
+      for (const running of card.getAnimations()) if (running.id === "place") running.cancel();
+    }
+    change();
+    for (const [card, to] of onScreen()) {
+      const from = before.get(card);
+      if (!from) {
+        play(card, [{ opacity: 0, transform: "scale(0.96)" }, {}], "--t-slow", { id: "place" });
+      } else if (Math.abs(from.left - to.left) > 1 || Math.abs(from.top - to.top) > 1) {
+        play(card, [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, {}], "--t-slow", { id: "place" });
+      }
+    }
+  }
+
+  /** Whether the grid already shows exactly these wallpapers, in this order and size. */
+  function gridShows(grid, items, className) {
+    if (grid.className !== className || grid.childElementCount !== items.length) return false;
+    let card = grid.firstElementChild;
+    for (const wp of items) {
+      if (card.dataset.wpKey !== wp.key) return false;
+      card = card.nextElementSibling;
+    }
+    return true;
+  }
+
   function renderGrid() {
     const grid = document.getElementById("wallpaper-grid");
     const empty = document.getElementById("empty-state");
@@ -3065,7 +3125,6 @@
       if (!shown.has(key)) unmark(key);
     }
 
-    grid.className = `wallpaper-grid is-${state.density}`;
     empty.hidden = items.length > 0;
     // A library with nothing in it offers the folder picker instead of filter advice.
     document.getElementById("btn-empty-add").hidden = state.library.length > 0;
@@ -3085,6 +3144,17 @@
       }
     }
 
+    const className = `wallpaper-grid is-${state.density}`;
+    const place = () => {
+      grid.className = className;
+      placeCards(grid, items);
+    };
+    // The library is drawn again on every status update; only a real change is worth measuring.
+    if (gridShows(grid, items, className)) place();
+    else moveCards(grid, place);
+  }
+
+  function placeCards(grid, items) {
     // Prune cache entries for wallpapers removed from the library entirely.
     const allLibraryKeys = new Set(state.library.map((w) => w.key));
     for (const cachedKey of [...libraryCardCache.keys()]) {
@@ -5268,7 +5338,11 @@
 
     for (const stepNum of [1, 2, 3]) {
       const pane = document.getElementById(`ob-step-${stepNum}`);
-      if (pane) pane.hidden = ob.step !== stepNum;
+      if (pane) {
+        const comesIn = pane.hidden && ob.step === stepNum;
+        pane.hidden = ob.step !== stepNum;
+        if (comesIn) riseIn(pane);
+      }
       const dot = document.querySelector(`[data-ob-dot="${stepNum}"]`);
       if (dot) {
         dot.classList.toggle("is-active", ob.step === stepNum);
@@ -5418,12 +5492,25 @@
       if (state.widgetsHint) post({ cmd: "widgetsTabSeen" });
       state.widgetsHint = false;
     }
+    const openTab = () => document.querySelector(".folder-tab.is-active");
+    const oldTab = openTab();
+    const from = oldTab && oldTab.getBoundingClientRect();
     state.view = viewName;
     document.querySelectorAll("[data-view]").forEach((t) => {
       const active = t.dataset.view === viewName;
       t.classList.toggle("is-active", active);
       t.setAttribute("aria-selected", active ? "true" : "false");
     });
+
+    // The pill slides between neighbours; from one end of the header to the other it only appears.
+    const tab = openTab();
+    if (from && tab && tab !== oldTab) {
+      const to = tab.getBoundingClientRect();
+      const start = tab.parentElement === oldTab.parentElement
+        ? { transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` }
+        : { opacity: 0 };
+      play(tab, [start, {}], "--t-slow", { pseudoElement: "::before" });
+    }
 
     const isLib = viewName === "installed" || viewName === "favorites";
     document.getElementById("view-library").classList.toggle("is-active", isLib);
@@ -5890,8 +5977,10 @@
 
     document.querySelectorAll("#settings-subnav .settings-subtab").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const before = state.settingsTab;
         state.settingsTab = btn.dataset.settingsTab || "quality";
         renderSettingsTab();
+        if (state.settingsTab !== before) riseIn(document.querySelector("[data-settings-pane]:not([hidden])"));
       });
     });
 

@@ -141,7 +141,7 @@ html, body {
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 90ms ease, color 90ms ease;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease;
 }
 
 .folder-tab:hover {
@@ -182,7 +182,7 @@ html, body {
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 90ms ease, color 90ms ease;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease;
 }
 
 .util-tab:hover {
@@ -200,7 +200,7 @@ html, body {
 
 .import-caret {
   opacity: 0.72;
-  transition: transform 140ms ease;
+  transition: transform var(--t-fast) ease;
 }
 #btn-import.is-open .import-caret {
   transform: rotate(180deg);
@@ -221,13 +221,8 @@ html, body {
   flex-direction: column;
   gap: 1px;
   transform-origin: top right;
-  animation: flyout-in 95ms ease-out;
 }
 html[dir="rtl"] .import-menu { transform-origin: top left; }
-@keyframes flyout-in {
-  from { opacity: 0; transform: translateY(-3px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 
 .import-item {
   appearance: none;
@@ -247,7 +242,7 @@ html[dir="rtl"] .import-menu { transform-origin: top left; }
   white-space: nowrap;
   text-align: start;
   cursor: pointer;
-  transition: background 75ms ease;
+  transition: background var(--t-fast) ease;
 }
 .import-item:hover {
   background: var(--control-hover);
@@ -296,7 +291,7 @@ html[dir="rtl"] .import-menu { transform-origin: top left; }
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-fast) var(--ease-out);
 }
 .win-btn:hover:not(:disabled), .filter-toggle-btn:hover { background: var(--control-hover); border-color: var(--stroke-strong); }
 .win-btn:active:not(:disabled) { background: var(--control-pressed); color: var(--text-secondary); }
@@ -327,7 +322,7 @@ html[dir="rtl"] .import-menu { transform-origin: top left; }
   color: var(--text-secondary);
   font-size: var(--fs-3);
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out);
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-fast) var(--ease-out);
 }
 .win-icon-btn:hover:not(:disabled) { background: var(--control-hover); color: var(--text-primary); }
 .win-icon-btn.is-danger-hover:hover:not(:disabled) { background: var(--error-fill); border-color: var(--error-edge); color: var(--error-text); }
@@ -355,7 +350,7 @@ html[dir="rtl"] .import-menu { transform-origin: top left; }
   padding: 0 var(--s-5);
   outline: none;
   user-select: text;
-  transition: border-color 140ms ease;
+  transition: border-color var(--t-fast) ease;
 }
 .we-search input { padding-block: 0; padding-inline: var(--s-5) 34px; }
 :is(.we-search input, .win-input, .yt-url-input)::placeholder { color: var(--text-tertiary); }
@@ -403,7 +398,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
   padding-inline: var(--s-5) 28px;
   outline: none;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
 }
 html[dir="rtl"] .win-select { background-position: left 10px center; }
 .win-select:hover:not(:disabled) { background-color: var(--control-hover); border-color: var(--stroke-strong); }
@@ -435,7 +430,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease;
 }
 .win-seg:hover:not(.is-active) { background: var(--fill-1); color: var(--text-primary); }
 .win-seg.is-active { background: var(--ice-soft); color: var(--ice); }
@@ -450,7 +445,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   font-family: var(--font-ui);
   font-size: var(--fs-3);
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease;
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease;
 }
 .win-chip:hover { color: var(--text-primary); background: var(--control-hover); }
 .win-chip.is-active { background: var(--ice-soft); border-color: transparent; color: var(--ice); }
@@ -464,8 +459,8 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
 /* Switch: a filled track with a large knob, so on and off differ in more than colour. */
 .win-toggle { position: relative; display: inline-flex; align-items: center; width: 40px; height: 22px; flex-shrink: 0; cursor: pointer; }
 .win-toggle input { opacity: 0; width: 0; height: 0; }
-.win-toggle-track { position: absolute; inset: 0; border-radius: var(--r-full); background: var(--well); border: 1px solid var(--stroke-control); transition: background 120ms ease, border-color 120ms ease; }
-.win-toggle-track::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; border-radius: var(--r-full); background: var(--text-secondary); transition: transform 140ms var(--ease-out), background 120ms ease; }
+.win-toggle-track { position: absolute; inset: 0; border-radius: var(--r-full); background: var(--well); border: 1px solid var(--stroke-control); transition: background var(--t-fast) ease, border-color var(--t-fast) ease; }
+.win-toggle-track::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; border-radius: var(--r-full); background: var(--text-secondary); transition: transform var(--t-fast) var(--ease-out), background var(--t-fast) ease; }
 .win-toggle:hover .win-toggle-track { border-color: var(--text-primary); }
 .win-toggle input:checked + .win-toggle-track { background: var(--accent); border-color: var(--accent); }
 .win-toggle input:checked + .win-toggle-track::before { transform: translateX(18px); background: var(--text-on-accent); }
@@ -489,7 +484,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 3px var(--surface-float), 0 1px 5px 3px rgba(0, 0, 0, 0.35);
-  transition: box-shadow 120ms ease;
+  transition: box-shadow var(--t-fast) ease;
 }
 .win-slider:hover::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent), 0 1px 5px 3px rgba(0, 0, 0, 0.35); }
 
@@ -506,7 +501,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   border-radius: 5px;
   background: var(--well);
   cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease;
 }
 :is(.we-check, .inline-check, .pl-check):hover input[type="checkbox"] { border-color: var(--text-primary); }
 :is(.we-check, .inline-check, .pl-check) input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
@@ -605,7 +600,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   content: "▸";
   font-size: var(--fs-1);
   color: var(--text-secondary);
-  transition: transform 100ms ease;
+  transition: transform var(--t-fast) ease;
 }
 .filter-sec[open] summary::before { transform: rotate(90deg); }
 
@@ -666,7 +661,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   overflow: hidden;
   cursor: pointer;
   outline: none;
-  transition: border-color 90ms ease;
+  transition: border-color var(--t-fast) ease;
 }
 
 /* With `min-height: 0` WebKitGTK keeps the old row heights when the columns change width, and the
@@ -703,7 +698,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   color: var(--text-secondary);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 90ms ease, color 90ms ease;
+  transition: opacity var(--t-fast) ease, color var(--t-fast) ease;
 }
 
 .wp-card:hover .card-fav-btn, .card-fav-btn:focus-visible, .card-fav-btn.is-fav { opacity: 1; }
@@ -1168,7 +1163,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease;
 }
 .header-update-pill:hover {
   background: color-mix(in srgb, var(--accent) 26%, var(--surface-float));
@@ -1711,7 +1706,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   display: flex;
   align-items: center;
   gap: var(--s-5);
-  transition: background 80ms ease;
+  transition: background var(--t-fast) ease;
 }
 .ob-preset-card:last-child { border-bottom: none; }
 .ob-preset-card:hover { background: var(--fill-1); }
@@ -1726,7 +1721,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 100ms ease;
+  transition: border-color var(--t-fast) ease;
 }
 .ob-radio::after {
   content: "";
@@ -1735,7 +1730,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   border-radius: 50%;
   background: var(--accent);
   transform: scale(0);
-  transition: transform 100ms ease;
+  transition: transform var(--t-fast) ease;
 }
 .ob-preset-card.is-selected .ob-radio {
   border-color: var(--accent);
@@ -1852,7 +1847,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease, border-color var(--t-fast) ease;
 }
 .settings-subtab:hover {
   background: var(--fill-2);
@@ -1949,7 +1944,7 @@ html[dir="rtl"] .win-select { background-position: left 10px center; }
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+  transition: background var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease;
 }
 .quick-chip:hover {
   background: color-mix(in srgb, var(--accent) 16%, var(--fill-2));
@@ -2508,11 +2503,14 @@ html[data-platform="linux"] .header-tab-row {
 .header-tab-row, html[data-platform="linux"] .header-tab-row { overflow: visible; }
 .header-right-bar { align-items: center; }
 .header-controls { padding-bottom: 0; }
-.folder-tabs { align-items: center; gap: 2px; }
+.folder-tabs { align-items: center; gap: 2px; isolation: isolate; }
 .folder-tab, .folder-tab.is-active { height: 34px; padding: 0 14px; border-radius: var(--r-ctl); border: 1px solid transparent; font-size: var(--fs-3); }
-.folder-tab { background: transparent; transition: background 160ms var(--ease-out), color 160ms var(--ease-out); }
+.folder-tab { position: relative; background: transparent; transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out); }
 .folder-tab:hover { background: var(--fill-2); }
-.folder-tab.is-active { background: var(--ice); color: var(--on-ice); }
+/* The pill is a layer of its own, below every name, so that it can slide here from the tab before
+   (switchView). The name turns dark once the pill is under it. */
+.folder-tab.is-active { background: transparent; color: var(--on-ice); transition-delay: 70ms; }
+.folder-tab.is-active::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; background: var(--ice); transform-origin: 0 50%; }
 .util-tab { height: 34px; border-radius: var(--r-ctl); font-size: var(--fs-3); }
 .live-pill { height: 32px; padding: 0 12px; border-radius: var(--r-full); background: var(--well); }
 .transport-group { gap: 2px; }
@@ -2537,7 +2535,8 @@ html[data-platform="linux"] .header-tab-row {
 
 /* Wallpaper tiles */
 .wp-card { border-radius: var(--r-card); border-color: var(--stroke-subtle); background: var(--well); }
-.wp-card-img { transition: transform 420ms var(--ease-out); }
+.wp-card { transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
+.wp-card-img { transition: transform 420ms var(--ease-out), opacity var(--t-slow) ease; }
 .wp-card:hover .wp-card-img { transform: scale(1.035); }
 .wp-card.is-selected { border-color: var(--ice); box-shadow: 0 0 0 2px var(--ice); }
 .wp-card.is-marked { box-shadow: 0 0 0 3px var(--accent); }
@@ -2590,7 +2589,7 @@ html[data-platform="linux"] .header-tab-row {
 
 /* Discover pictures: a still placeholder (nothing to repaint) until the picture is there. */
 .wp-card.is-loading { background: linear-gradient(150deg, var(--fill-2), var(--fill-1)); }
-.wp-card:is(.is-loading, .is-broken) .wp-card-img { visibility: hidden; }
+.wp-card:is(.is-loading, .is-broken) .wp-card-img { visibility: hidden; opacity: 0; }
 .wp-card.is-skeleton { pointer-events: none; }
 .wp-card-broken { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; padding-bottom: var(--s-6); color: var(--text-secondary); font-size: var(--fs-2); }
 .wp-card.is-broken .wp-card-broken { display: flex; }
@@ -2598,8 +2597,41 @@ html[data-platform="linux"] .header-tab-row {
 /* A window in the background does not need its endless indicators to move. */
 .is-inactive :is(.ws-dl-spinner, .is-indeterminate) { animation-play-state: paused !important; }
 
+/* ── Motion ──────────────────────────────────────────────────────────────────
+ * Pages and menus only come in: what replaces them must not wait. Dialogs also leave.
+ * Cards and the tab pill move in app.js, which knows where they were.
+ * Only opacity and position are animated.
+ */
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+.view.is-active { animation: rise-in var(--t-mid) var(--ease-out); }
+/* Its desktop picture is fixed to the window; a moving parent would shift it. */
+#view-widgets.is-active { animation-name: fade-in; }
+
+.import-menu, .ctx-menu, .wd-pop { animation: drop-in var(--t-fast) var(--ease-out); }
+.net-popover { animation: rise-in var(--t-fast) var(--ease-out); }
+.filter-drawer { animation: fade-in var(--t-mid) ease; }
+.yt-preview-card, .yt-progress-card, .confirm-dialog { animation: rise-in var(--t-mid) var(--ease-out); }
+
+/* The scrim fades by its colour. With `opacity` the dialog's own blur would lose the page behind
+   it and appear only at the end. */
+:is(.modal-backdrop, .drop-overlay) { transition: background-color var(--t-mid) ease, display var(--t-mid); transition-behavior: allow-discrete; }
+:is(.modal-backdrop, .drop-overlay) > * { transition: opacity var(--t-mid) ease, transform var(--t-mid) var(--ease-out); }
+/* Already closed for the mouse and the keyboard while it fades. */
+:is(.modal-backdrop, .drop-overlay)[hidden] { background-color: transparent; pointer-events: none; interactivity: inert; }
+:is(.modal-backdrop, .drop-overlay)[hidden] > * { opacity: 0; transform: translateY(10px) scale(0.98); }
+.toast { transition: opacity var(--t-mid) ease, display var(--t-mid); transition-behavior: allow-discrete; }
+.toast[hidden] { opacity: 0; }
+@starting-style {
+  :is(.modal-backdrop, .drop-overlay):not([hidden]) { background-color: transparent; }
+  :is(.modal-backdrop, .drop-overlay):not([hidden]) > * { opacity: 0; transform: translateY(10px) scale(0.98); }
+  .toast:not([hidden]) { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+  *, *::before, *::after { transition-delay: 0s !important; animation-delay: 0s !important; transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
   .wp-card:hover .wp-card-img { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -2695,7 +2727,6 @@ html[data-platform="linux"] .header-tab-row {
 }
 
 /* A tab that is pointed out once. It breathes a few times and then only keeps a ring. */
-.folder-tab.is-new { position: relative; }
 .folder-tab.is-new:not(.is-active) { color: var(--text-primary); }
 .folder-tab.is-new::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 2px var(--accent), 0 0 20px 3px var(--accent); opacity: 0.42; animation: tab-new 1.7s ease-in-out 9; }
 @keyframes tab-new { 0%, 100% { opacity: 0.42; } 50% { opacity: 1; } }
