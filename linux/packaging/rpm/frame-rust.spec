@@ -23,7 +23,7 @@ Summary:        Animated desktop wallpapers for Wayland (experimental)
 # (MPL-2.0) and the desktop widget fonts (OFL-1.1); see THIRD_PARTY_NOTICES.txt. The other
 # Rust crates have permissive licences.
 License:        GPL-3.0-only AND MPL-2.0 AND OFL-1.1
-URL:            https://github.com/aliumutidiz/frame-rust
+URL:            https://github.com/Matuter0X/betterFrame
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 ExclusiveArch:  x86_64
 
@@ -135,4 +135,4 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xm
 
 %changelog
 * @DATE@ frame-rust contributors <noreply@frame-rust.invalid> - @VERSION@-1
-- Release notes: https://github.com/aliumutidiz/frame-rust/releases
+- Release notes: https://github.com/Matuter0X/betterFrame/releases

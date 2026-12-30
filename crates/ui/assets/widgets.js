@@ -484,7 +484,7 @@
         const own = S.ownFonts.filter(match);
         const system = S.systemFonts.filter(match);
         list.replaceChildren(
-          ...(own.length ? [node("h4", { text: t("widgets.ownFonts", "With frame-rust") }), ...own.map(option)] : []),
+          ...(own.length ? [node("h4", { text: t("widgets.ownFonts", "With betterFrame") }), ...own.map(option)] : []),
           ...(system.length ? [node("h4", { text: t("widgets.systemFonts", "On this computer") }), ...system.map(option)] : []));
       };
       const search = node("input", { type: "text", class: "wd-text", placeholder: t("widgets.findFont", "Find a font"), oninput: (e) => fill(e.target.value) });

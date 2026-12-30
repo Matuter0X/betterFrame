@@ -3,7 +3,7 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Package
-    Name="frame-rust"
+    Name="betterFrame"
     Manufacturer="frame-rust Contributors"
     Version="$(var.Version)"
     UpgradeCode="A8F4D6C1-3B92-4E75-9D1C-5E2A7F8B4109"
@@ -40,13 +40,17 @@
 
     <Icon Id="AppIcon.ico" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/aliumutidiz/frame-rust" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/aliumutidiz/frame-rust/issues" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Matuter0X/betterFrame" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Matuter0X/betterFrame/issues" />
 
     <!-- Check whether the user kept the desktop shortcut so upgrades never recreate a deleted one (#291) -->
     <Property Id="DESKTOP_SHORTCUT_EXISTS" Secure="yes">
       <DirectorySearch Id="SearchDesktopDir" Path="[DesktopFolder]" Depth="0">
-        <FileSearch Id="SearchDesktopLnk" Name="frame-rust.lnk" />
+        <FileSearch Id="SearchDesktopLnk" Name="betterFrame.lnk" />
+      </DirectorySearch>
+      <!-- Its name up to 3.8.0 -->
+      <DirectorySearch Id="SearchOldDesktopDir" Path="[DesktopFolder]" Depth="0">
+        <FileSearch Id="SearchOldDesktopLnk" Name="frame-rust.lnk" />
       </DirectorySearch>
     </Property>
 
@@ -59,7 +63,7 @@
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ApplicationProgramsFolder" Name="frame-rust" />
+      <Directory Id="ApplicationProgramsFolder" Name="betterFrame" />
     </StandardDirectory>
 
     <StandardDirectory Id="DesktopFolder" />
@@ -87,7 +91,7 @@
       <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="E64A2B36-9D73-4CA5-B054-AC6D3E7F4A05">
         <Shortcut
           Id="StartMenuAppShortcut"
-          Name="frame-rust"
+          Name="betterFrame"
           Description="High-efficiency Windows live wallpaper engine"
           Target="[INSTALLFOLDER]frame-rust.exe"
           WorkingDirectory="INSTALLFOLDER"
@@ -103,7 +107,7 @@
         Condition="(NOT WIX_UPGRADE_DETECTED AND NOT Installed) OR DESKTOP_SHORTCUT_EXISTS">
         <Shortcut
           Id="DesktopAppShortcut"
-          Name="frame-rust"
+          Name="betterFrame"
           Description="High-efficiency Windows live wallpaper engine"
           Target="[INSTALLFOLDER]frame-rust.exe"
           WorkingDirectory="INSTALLFOLDER"
@@ -112,7 +116,7 @@
       </Component>
     </ComponentGroup>
 
-    <Feature Id="MainFeature" Title="frame-rust" Level="1">
+    <Feature Id="MainFeature" Title="betterFrame" Level="1">
       <ComponentGroupRef Id="ProductFiles" />
       <ComponentGroupRef Id="WorkerFiles" />
       <ComponentGroupRef Id="Shortcuts" />
@@ -122,9 +126,9 @@
     <ui:WixUI Id="WixUI_Minimal" />
     <WixVariable Id="WixUILicenseRtf" Value="installer\license.rtf" />
 
-    <!-- Optional "Launch frame-rust" checkbox on the Finish dialog -->
+    <!-- Optional "Launch betterFrame" checkbox on the Finish dialog -->
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch frame-rust" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch betterFrame" />
     <Property Id="WixShellExecTarget" Value="[#FrameRustExe]" />
     <CustomAction
       Id="LaunchApplication"

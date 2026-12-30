@@ -255,9 +255,9 @@ fn show_fatal_error_dialog(err: &str) {
     use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
     use windows::core::PCWSTR;
 
-    let title: Vec<u16> = "frame-rust\0".encode_utf16().collect();
+    let title: Vec<u16> = "betterFrame\0".encode_utf16().collect();
     let body_text = format!(
-        "frame-rust could not open its window:\n\n{err}\n\nMake sure Microsoft Edge WebView2 Runtime is installed and check %LOCALAPPDATA%\\frame-rust\\logs\\frame-rust.log."
+        "betterFrame could not open its window:\n\n{err}\n\nMake sure Microsoft Edge WebView2 Runtime is installed and check %LOCALAPPDATA%\\frame-rust\\logs\\frame-rust.log."
     );
     let body: Vec<u16> = body_text.encode_utf16().chain(std::iter::once(0)).collect();
     // SAFETY: Both UTF-16 slices are NUL-terminated for the synchronous `MessageBoxW` call.

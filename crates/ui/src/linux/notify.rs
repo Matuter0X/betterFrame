@@ -23,7 +23,7 @@ fn notify(summary: &str, body: &str) -> zbus::Result<()> {
         Some("org.freedesktop.Notifications"),
         "Notify",
         &(
-            "frame-rust",
+            "betterFrame",
             0u32,
             "io.github.frame_rust.Manager",
             summary,

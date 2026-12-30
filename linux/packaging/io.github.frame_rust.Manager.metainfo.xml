@@ -3,18 +3,18 @@
   <id>io.github.frame_rust.Manager</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
-  <name>frame-rust</name>
+  <name>betterFrame</name>
   <summary>Animated desktop wallpapers</summary>
   <description>
     <p>
-      frame-rust plays scene, video, GIF, image and Live2D wallpapers behind the desktop
+      betterFrame plays scene, video, GIF, image and Live2D wallpapers behind the desktop
       icons on Wayland. Linux support is experimental. On GNOME the bundled Shell extension
       must be enabled, after logging out and back in once.
     </p>
   </description>
   <launchable type="desktop-id">io.github.frame_rust.Manager.desktop</launchable>
-  <url type="homepage">https://github.com/aliumutidiz/frame-rust</url>
-  <url type="bugtracker">https://github.com/aliumutidiz/frame-rust/issues</url>
+  <url type="homepage">https://github.com/Matuter0X/betterFrame</url>
+  <url type="bugtracker">https://github.com/Matuter0X/betterFrame/issues</url>
   <developer id="io.github.frame_rust">
     <name>frame-rust contributors</name>
   </developer>

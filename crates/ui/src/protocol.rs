@@ -91,6 +91,7 @@ const INDEX_HTML: &str = include_str!("../assets/index.html");
 const PICKER_JS: &str = include_str!("../assets/picker.js");
 const PICKER_CSS: &str = include_str!("../assets/picker.css");
 const STYLES_CSS: &str = include_str!("../assets/styles.css");
+const TOKENS_CSS: &str = include_str!("../assets/tokens.css");
 const APP_JS: &str = include_str!("../assets/app.js");
 const PREVIEWS_JS: &str = include_str!("../assets/previews.js");
 const YOUTUBE_JS: &str = include_str!("../assets/youtube.js");
@@ -181,6 +182,7 @@ pub fn serve_ui_request(
 
     match trimmed {
         "" | "index.html" => text_response(StatusCode::OK, "text/html; charset=utf-8", INDEX_HTML),
+        "tokens.css" => text_response(StatusCode::OK, "text/css; charset=utf-8", TOKENS_CSS),
         "styles.css" => text_response(StatusCode::OK, "text/css; charset=utf-8", STYLES_CSS),
         "app.js" => text_response(
             StatusCode::OK,

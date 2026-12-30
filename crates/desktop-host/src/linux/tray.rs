@@ -203,7 +203,7 @@ impl Item {
 
     #[zbus(property)]
     fn title(&self) -> &str {
-        "frame-rust"
+        "betterFrame"
     }
 
     #[zbus(property)]
@@ -395,7 +395,7 @@ impl SystemTrayIcon {
         Self::new_internal(tooltip, false, None, TrayLabels::default())
     }
 
-    /// Registers a tray icon for the manager app (`Open frame-rust` and `Next Wallpaper` items).
+    /// Registers a tray icon for the manager app (`Open betterFrame` and `Next Wallpaper` items).
     pub fn new_with_ui(tooltip: &str) -> Result<Self> {
         Self::new_internal(tooltip, true, None, TrayLabels::default())
     }

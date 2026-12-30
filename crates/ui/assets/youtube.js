@@ -165,7 +165,7 @@
       title.textContent = t("yt.toolMissingTitle", "yt-dlp is not installed");
       detail.textContent = t(
         "yt.toolMissingDetail",
-        "Install yt-dlp externally (via WinGet, Scoop, Chocolatey, or GitHub Releases), place it on PATH / next to bin\\ / set FRAME_YTDLP_PATH, then click Recheck Tools. frame-rust does not bundle yt-dlp."
+        "Install yt-dlp externally (via WinGet, Scoop, Chocolatey, or GitHub Releases), place it on PATH / next to bin\\ / set FRAME_YTDLP_PATH, then click Recheck Tools. betterFrame does not bundle yt-dlp."
       );
       missingActions.hidden = false;
     }

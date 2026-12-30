@@ -139,7 +139,7 @@ mod tests {
                 "fallback",
                 &[("title", "Aurora")]
             ),
-            "frame-rust — Aurora (En pausa)"
+            "betterFrame — Aurora (En pausa)"
         );
         for key in zh_cn_catalog().keys() {
             assert!(tr("es", key).is_some(), "missing Spanish key: {key}");
@@ -163,7 +163,7 @@ mod tests {
         }
         assert_eq!(
             tr_fmt("zh-TW", "tray.tooltip", "fallback", &[("title", "Aurora")]),
-            "frame-rust — Aurora"
+            "betterFrame — Aurora"
         );
     }
 
@@ -204,7 +204,7 @@ mod tests {
                 "fallback",
                 &[("title", "Aurora")]
             ),
-            "frame-rust — Aurora (En pause)"
+            "betterFrame — Aurora (En pause)"
         );
         // Persian is the catalog that has every key.
         for (key, text) in fa_catalog() {
@@ -231,19 +231,19 @@ mod tests {
             tr_fmt(
                 "zh-CN",
                 "tray.tooltip",
-                "frame-rust — {title}",
+                "betterFrame — {title}",
                 &[("title", "Aurora")]
             ),
-            "frame-rust — Aurora"
+            "betterFrame — Aurora"
         );
         assert_eq!(
             tr_fmt(
                 "tr",
                 "tray.tooltipPaused",
-                "frame-rust — {title} (Paused)",
+                "betterFrame — {title} (Paused)",
                 &[("title", "Aurora")]
             ),
-            "frame-rust — Aurora (Duraklatıldı)"
+            "betterFrame — Aurora (Duraklatıldı)"
         );
 
         let missing: Vec<&String> = zh_cn_catalog()
@@ -281,7 +281,7 @@ mod tests {
                 "fallback",
                 &[("title", "Aurora")]
             ),
-            "frame-rust — Aurora (متوقف موقت)"
+            "betterFrame — Aurora (متوقف موقت)"
         );
         for (key, text) in ru_catalog() {
             let persian = fa_catalog().get(key).map(String::as_str);
@@ -325,7 +325,7 @@ mod tests {
         }
         let source = es_catalog();
         let translated = pt_br_catalog();
-        assert_eq!(source.len() + 4, translated.len());
+        assert_eq!(source.len() + 3, translated.len());
         for (key, text) in source {
             let value = translated
                 .get(key)

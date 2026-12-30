@@ -26,7 +26,7 @@ function New-Msi([string]$version) {
 function Get-InstalledVersion {
     Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
         'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-        Where-Object { $_.DisplayName -eq 'frame-rust' } | ForEach-Object { $_.DisplayVersion }
+        Where-Object { $_.DisplayName -eq 'betterFrame' } | ForEach-Object { $_.DisplayVersion }
 }
 
 $old = New-Msi '0.0.1'
@@ -39,7 +39,7 @@ if ($setup.ExitCode -ne 0) { throw "installing 0.0.1 failed: $($setup.ExitCode)"
 if ((Get-InstalledVersion) -ne '0.0.1' -or -not (Test-Path $installed)) { throw '0.0.1 is not installed' }
 
 # Fresh install creates the desktop shortcut; deleting it before updating must keep it absent (#291).
-$desktopShortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'frame-rust.lnk'
+$desktopShortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'betterFrame.lnk'
 if (-not (Test-Path $desktopShortcut)) { throw 'fresh install did not create desktop shortcut' }
 Remove-Item -Force $desktopShortcut
 

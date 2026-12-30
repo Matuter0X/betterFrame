@@ -153,7 +153,7 @@ wallpapers stay.
 
 ## Report a bug
 
-Report at <https://github.com/aliumutidiz/frame-rust/issues>. Include:
+Report at <https://github.com/Matuter0X/betterFrame/issues>. Include:
 
 - Your Ubuntu (or other system) version and GNOME version (`gnome-shell --version`).
 - The frame-rust version (`dpkg -s frame-rust | grep Version`, or `rpm -q frame-rust` on Fedora).

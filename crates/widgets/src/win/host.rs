@@ -311,7 +311,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Hep üstte",
                 "Boyut",
                 "Widget'ı kaldır",
-                "frame-rust'ı aç",
+                "betterFrame'i aç",
             ),
             "zh" if language.eq_ignore_ascii_case("zh-TW") => (
                 "鎖定",
@@ -319,7 +319,7 @@ fn menu_texts(language: &str) -> Menu {
                 "永遠在最上層",
                 "大小",
                 "移除小工具",
-                "開啟 frame-rust",
+                "開啟 betterFrame",
             ),
             "zh" => (
                 "锁定",
@@ -327,7 +327,7 @@ fn menu_texts(language: &str) -> Menu {
                 "总在最前",
                 "大小",
                 "移除小组件",
-                "打开 frame-rust",
+                "打开 betterFrame",
             ),
             "es" => (
                 "Bloquear",
@@ -335,7 +335,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Siempre visible",
                 "Tamaño",
                 "Quitar widget",
-                "Abrir frame-rust",
+                "Abrir betterFrame",
             ),
             "pt" => (
                 "Bloquear",
@@ -343,7 +343,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Manter à frente",
                 "Tamanho",
                 "Remover widget",
-                "Abrir frame-rust",
+                "Abrir betterFrame",
             ),
             "vi" => (
                 "Khóa",
@@ -351,7 +351,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Luôn ở trên cùng",
                 "Kích thước",
                 "Gỡ widget",
-                "Mở frame-rust",
+                "Mở betterFrame",
             ),
             "ru" => (
                 "Закрепить",
@@ -359,7 +359,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Поверх окон",
                 "Размер",
                 "Убрать виджет",
-                "Открыть frame-rust",
+                "Открыть betterFrame",
             ),
             "fr" => (
                 "Verrouiller",
@@ -367,7 +367,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Garder au premier plan",
                 "Taille",
                 "Retirer le widget",
-                "Ouvrir frame-rust",
+                "Ouvrir betterFrame",
             ),
             "ar" => (
                 "قفل",
@@ -375,7 +375,7 @@ fn menu_texts(language: &str) -> Menu {
                 "دائمًا في المقدمة",
                 "الحجم",
                 "إزالة الأداة",
-                "افتح frame-rust",
+                "افتح betterFrame",
             ),
             "fa" => (
                 "قفل کردن",
@@ -383,7 +383,7 @@ fn menu_texts(language: &str) -> Menu {
                 "همیشه رو",
                 "اندازه",
                 "حذف ابزارک",
-                "باز کردن frame-rust",
+                "باز کردن betterFrame",
             ),
             _ => (
                 "Lock",
@@ -391,7 +391,7 @@ fn menu_texts(language: &str) -> Menu {
                 "Keep on top",
                 "Size",
                 "Remove widget",
-                "Open frame-rust",
+                "Open betterFrame",
             ),
         };
     Menu {

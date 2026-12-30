@@ -170,7 +170,7 @@ pub(crate) fn cmd_run_app(args: &[String]) -> Result<(), String> {
         EmbeddedAppWallpaper::launch_into(first_win, &app_cfg).map_err(|e| e.to_string())?;
 
     let mut tray = if !no_tray {
-        SystemTrayIcon::new(&format!("frame-rust — {title}")).ok()
+        SystemTrayIcon::new(&format!("betterFrame — {title}")).ok()
     } else {
         None
     };
@@ -223,7 +223,7 @@ pub(crate) fn cmd_run_app(args: &[String]) -> Result<(), String> {
                             manual_paused,
                             false,
                             &format!(
-                                "frame-rust — {title}{}",
+                                "betterFrame — {title}{}",
                                 if manual_paused { " (Paused)" } else { "" }
                             ),
                         );

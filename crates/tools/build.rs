@@ -7,9 +7,9 @@ fn main() {
         println!("cargo:rerun-if-changed=../ui/assets/app.ico");
         let mut res = winresource::WindowsResource::new();
         res.set_icon("../ui/assets/app.ico");
-        res.set("ProductName", "frame-rust");
+        res.set("ProductName", "betterFrame");
         res.set("CompanyName", "frame-rust Contributors");
-        res.set("FileDescription", "frame-rust wallpaper worker");
+        res.set("FileDescription", "betterFrame wallpaper worker");
         res.set("OriginalFilename", "frame-tools.exe");
         res.set("LegalCopyright", "GPL-3.0-only, frame-rust Contributors");
         if let Err(err) = res.compile() {

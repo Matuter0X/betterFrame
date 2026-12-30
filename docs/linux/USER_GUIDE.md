@@ -29,7 +29,7 @@ Setups with several displays were tested with virtual displays only, not with re
 ### Arch Linux
 
 Download `frame-rust-git-*-x86_64.pkg.tar.zst` and `SHA256SUMS-arch.txt` from the same
-[GitHub release](https://github.com/aliumutidiz/frame-rust/releases) into an empty folder.
+[GitHub release](https://github.com/Matuter0X/betterFrame/releases) into an empty folder.
 On an up-to-date Arch system, open a terminal in that folder and run the following.
 
 ```sh
@@ -44,7 +44,7 @@ GNOME users follow the extension setup below.
 ### Fedora
 
 Download `frame-rust-<version>-1.fc44.x86_64.rpm` and `SHA256SUMS-fedora.txt` from the same
-[GitHub release](https://github.com/aliumutidiz/frame-rust/releases) into an empty folder.
+[GitHub release](https://github.com/Matuter0X/betterFrame/releases) into an empty folder.
 If no Fedora package is attached to the release, [build it yourself](../linux.md#packaging).
 The package is built on Fedora 44 and its installation is tested on Fedora 44 and 45.
 Open a terminal in that folder and run the following.
@@ -72,7 +72,7 @@ packages are the usual way to get more codecs; we have not tested them.
 
 ### Debian and Ubuntu
 
-Download the `frame-rust_<version>_amd64.deb` file from the project's [releases page](https://github.com/aliumutidiz/frame-rust/releases),
+Download the `frame-rust_<version>_amd64.deb` file from the project's [releases page](https://github.com/Matuter0X/betterFrame/releases),
 or [build it yourself](../linux.md#packaging).
 
 1. Put the `.deb` file in your **Downloads** folder.

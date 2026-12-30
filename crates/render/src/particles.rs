@@ -2784,8 +2784,8 @@ impl ParticleLayer {
                             }
                             _ => inner,
                         };
-                        for i in 0..3 {
-                            p.vel[i] += push[i] * speed * motion_dt;
+                        for (vel, push) in p.vel.iter_mut().zip(push) {
+                            *vel += push * speed * motion_dt;
                         }
 
                         // Flag 2 ("maintain distance to center"): it only goes around. In Wallpaper
@@ -2796,8 +2796,8 @@ impl ParticleLayer {
                             let outward = to_particle.map(|c| c / reach);
                             let speed_before = length3(p.vel);
                             let escaping = dot3(p.vel, outward);
-                            for i in 0..3 {
-                                p.vel[i] -= outward[i] * escaping;
+                            for (vel, outward) in p.vel.iter_mut().zip(outward) {
+                                *vel -= outward * escaping;
                             }
                             // Each step ends along the circle: that turns the speed, not lowers it.
                             let around = length3(p.vel);
@@ -3572,9 +3572,8 @@ mod tests {
             let camera_z = 1080.0 / (fov * 0.5_f32).to_radians().tan();
             let to_scene = mat4_mul(perspective_onto_scene(&frame, camera_z), frame.model);
             let at = |row: usize| to_scene[8 + row] * z + to_scene[12 + row];
-            for axis in 0..2 {
+            for (axis, wanted) in shown.into_iter().enumerate() {
                 let from_middle = at(axis) / at(3) - frame.eye_position[axis];
-                let wanted = shown[axis];
                 assert!(
                     (from_middle - wanted).abs() < 3.0,
                     "{fov} {origin:?}: {from_middle} instead of {wanted}"

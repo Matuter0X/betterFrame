@@ -38,7 +38,7 @@
   }
 
   function isMusicActiveFromStatus(st) {
-    if (!st || st.state !== "running") return false;
+    if (!st || (st.state !== "running" && st.state !== "paused")) return false;
     if (typeof st.musicActive === "boolean") return st.musicActive;
     if (!st.activePath) return false;
     const norm = String(st.activePath).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();

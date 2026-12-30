@@ -207,7 +207,11 @@ impl UiSession {
         ipc_inbox: Arc<Mutex<Vec<UiRequest>>>,
         devtools: bool,
     ) -> Result<Self, String> {
-        let window = UiWindow::new(concat!("frame-rust ", env!("CARGO_PKG_VERSION")), 1360, 860)?;
+        let window = UiWindow::new(
+            concat!("betterFrame ", env!("CARGO_PKG_VERSION")),
+            1360,
+            860,
+        )?;
         let (w, h) = window.client_size();
         let bounds = Rect {
             position: PhysicalPosition::new(0, 0).into(),
@@ -778,7 +782,7 @@ impl UiApp {
             supervisor.worker_executable(),
         );
         let tray = SystemTrayIcon::new_with_ui_and_icon_and_labels(
-            "frame-rust",
+            "betterFrame",
             Some(TRAY_LOGO_PNG),
             tray_labels_for_language(&settings.language),
         )
@@ -1013,10 +1017,10 @@ impl UiApp {
                         if !has_host {
                             tracing::info!("no tray host; launch frame-rust again to reopen");
                             crate::linux::notify::show_close_hint_once(
-                                self.tr_ui("notify.stillRunningTitle", "frame-rust is still running"),
+                                self.tr_ui("notify.stillRunningTitle", "betterFrame is still running"),
                                 self.tr_ui(
                                     "notify.stillRunningBody",
-                                    "Open frame-rust again to show the window. To quit, use Settings, Quit frame-rust.",
+                                    "Open betterFrame again to show the window. To quit, use Settings, Quit betterFrame.",
                                 ),
                             );
                         }
@@ -1962,14 +1966,14 @@ impl UiApp {
                     tr_fmt(
                         &language,
                         "tray.tooltipPaused",
-                        "frame-rust — {title} (Paused)",
+                        "betterFrame — {title} (Paused)",
                         &[("title", title.as_str())],
                     )
                 } else {
                     tr_fmt(
                         &language,
                         "tray.tooltip",
-                        "frame-rust — {title}",
+                        "betterFrame — {title}",
                         &[("title", title.as_str())],
                     )
                 }
@@ -1977,7 +1981,7 @@ impl UiApp {
             None => tr_or(
                 &language,
                 "tray.tooltipDefault",
-                "frame-rust — Live Wallpaper Engine",
+                "betterFrame — Live Wallpaper Engine",
             )
             .to_string(),
         };
@@ -3012,8 +3016,8 @@ impl UiApp {
                     let msg = if added_folders > 0 && added == 0 {
                         let count_str = delta.to_string();
                         self.tr_ui_fmt(
-                            "toast.importedFolder",
-                            "Imported folder {name} ({count} wallpapers)",
+                            "toast.importedFolderCount",
+                            "Added folder {name} ({count} wallpapers)",
                             &[("name", last_name.as_str()), ("count", count_str.as_str())],
                         )
                     } else if added == 1 {
@@ -3478,7 +3482,7 @@ impl UiApp {
                                 kind: "info".into(),
                                 message: self.tr_ui(
                                     "toast.autostartBlockedByTaskManager",
-                                    "frame-rust is disabled in Windows Task Manager → Startup apps — enable it there to start with Windows",
+                                    "betterFrame is disabled in Windows Task Manager → Startup apps — enable it there to start with Windows",
                                 ),
                             }
                         } else {

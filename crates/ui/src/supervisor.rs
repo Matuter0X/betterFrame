@@ -69,7 +69,7 @@ pub struct SupervisorStatus {
     pub pid: Option<u32>,
     /// Total live Working Set RAM across all running wallpaper workers in MiB.
     pub memory_mb: Option<f32>,
-    /// `true` when any active worker is running the built-in Now Playing / Music wallpaper.
+    /// `true` when the built-in Now Playing / Music wallpaper is running or paused.
     pub music_active: bool,
     /// Live network & playback telemetry from the active stream worker (if streaming).
     pub stream_telemetry: Option<StreamTelemetry>,
@@ -1790,10 +1790,11 @@ impl WallpaperSupervisor {
         };
 
         let (stream_telemetry, active_bytes) = self.aggregate_stream_telemetry();
-        let music_active = self
-            .workers
-            .values()
-            .any(|s| s.child.is_some() && frame_scene::is_music_wallpaper_dir(&s.wallpaper_path));
+        // A pause that frees memory ends the worker, but the wallpaper is still the one in use.
+        let music_active = self.workers.values().any(|s| {
+            (s.child.is_some() || self.paused)
+                && frame_scene::is_music_wallpaper_dir(&s.wallpaper_path)
+        });
 
         SupervisorStatus {
             state: state.to_string(),

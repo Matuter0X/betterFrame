@@ -107,7 +107,7 @@
     "settings.quickDiscord": "discord · Keep Running",
     "yt.libmpvMissing": "libmpv not found (Download works; Direct Stream needs libmpv).",
     "yt.libmpvNote": "Direct streaming requires <code>libmpv.so.2</code> (not found). Install your distribution's libmpv package, or use <strong>Download &amp; Save</strong> for shorter videos.",
-    "yt.toolMissingDetail": "Install yt-dlp with your package manager or pipx, put it on PATH or in ~/.local/bin, or set FRAME_YTDLP_PATH, then click Recheck Tools. frame-rust does not bundle yt-dlp.",
+    "yt.toolMissingDetail": "Install yt-dlp with your package manager or pipx, put it on PATH or in ~/.local/bin, or set FRAME_YTDLP_PATH, then click Recheck Tools. betterFrame does not bundle yt-dlp.",
     "yt.toolOutdatedDetail": "YouTube changes often and an old yt-dlp stops working. Update it with pipx or your package manager, then click Recheck Tools.",
     "yt.downloadFromGithubTitle": "Open the official yt-dlp GitHub Releases page",
     "music.subtitle": "Wallpaper showing what Spotify or another media player on this computer is playing, with its album art. No web view.",
@@ -1597,7 +1597,7 @@
       case "verifying":
         return t("update.stage.verifying", "Verifying Windows Installer package…");
       case "launching":
-        return t("update.stage.launching", "Closing frame-rust to install update…");
+        return t("update.stage.launching", "Closing betterFrame to install update…");
       default:
         return (prog && prog.message) || t("update.downloading", "Downloading…");
     }
@@ -1746,7 +1746,7 @@
     if (state.weInstalled) {
       text.innerHTML = t(
         "discover.guide.weDetected",
-        "<strong>Wallpaper Engine detected on Steam.</strong> Click <strong>Subscribe in Steam</strong> on any item below and Steam will download it — frame-rust watches your Workshop folder and adds it to <strong>Installed</strong> automatically. You can also browse our 100% free built-in sources without Steam:"
+        "<strong>Wallpaper Engine detected on Steam.</strong> Click <strong>Subscribe in Steam</strong> on any item below and Steam will download it — betterFrame watches your Workshop folder and adds it to <strong>Installed</strong> automatically. You can also browse our 100% free built-in sources without Steam:"
       );
     } else {
       text.innerHTML = t(
@@ -1890,7 +1890,7 @@
     showDiscoverCards(grid, ext, (item) => {
       const card = document.createElement("div");
       card.className = "wp-card";
-      card.tabIndex = 0;
+      makeCardButton(card, item.title);
 
       if (item.previewUrl) {
         const img = document.createElement("img");
@@ -1914,7 +1914,7 @@
         if (ext.selectedId !== item.id) {
           ext.selectedId = item.id;
           for (const el of grid.children) {
-            el.classList.toggle("is-selected", el === card);
+            setCardSelected(el, el === card);
           }
           renderExternalInspector(src);
         }
@@ -2136,8 +2136,8 @@
     for (const item of state.catalog) {
       const card = document.createElement("div");
       card.className = "wp-card";
-      if (item.id === state.catalogSelectedId) card.classList.add("is-selected");
-      card.tabIndex = 0;
+      makeCardButton(card, item.title);
+      setCardSelected(card, item.id === state.catalogSelectedId);
 
       const img = document.createElement("img");
       img.className = "wp-card-img";
@@ -2161,7 +2161,9 @@
 
       card.addEventListener("click", () => {
         state.catalogSelectedId = item.id;
-        renderFreeCatalog();
+        // Building the cards again would drop the keyboard focus.
+        for (const el of grid.children) setCardSelected(el, el === card);
+        renderFreeCatalogInspector();
       });
       card.addEventListener("dblclick", () => {
         state.catalogSelectedId = item.id;
@@ -2295,7 +2297,12 @@
     btnPause.disabled = !hasActive;
     btnReload.disabled = !hasActive;
     btnPause.classList.toggle("is-active", Boolean(state.status.paused));
+    btnPause.setAttribute("aria-pressed", String(Boolean(state.status.paused)));
     btnMute.classList.toggle("is-active", Boolean(state.status.muted));
+    btnMute.setAttribute("aria-pressed", String(Boolean(state.status.muted)));
+    document.getElementById("icon-mute-wave").setAttribute("d", state.status.muted
+      ? "M11.2 6L15 10M15 6L11.2 10"
+      : "M11.3 5.3C12.2 6.1 12.7 7 12.7 8C12.7 9 12.2 9.9 11.3 10.7");
 
     if (state.status.paused) {
       iconPause.innerHTML = '<path d="M3.5 2L12 7L3.5 12V2Z"/>';
@@ -2517,14 +2524,28 @@
     if (hoveredAnimCard === target) hoveredAnimCard = null;
   }
 
+  function setCardSelected(card, selected) {
+    card.classList.toggle("is-selected", selected);
+    // A library card also holds the star, so its own button carries the state.
+    (card._refs ? card._refs.hitBtn : card).setAttribute("aria-pressed", String(selected));
+  }
+
+  /** Makes a Discover card, which holds no other control, a button by itself. */
+  function makeCardButton(card, title) {
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", title);
+    setCardSelected(card, false);
+  }
+
   function updateCardSelection(prevKey, nextKey) {
     if (prevKey && prevKey !== nextKey) {
       const oldCard = libraryCardCache.get(prevKey);
-      if (oldCard) oldCard.classList.remove("is-selected");
+      if (oldCard) setCardSelected(oldCard, false);
     }
     if (nextKey) {
       const newCard = libraryCardCache.get(nextKey);
-      if (newCard) newCard.classList.add("is-selected");
+      if (newCard) setCardSelected(newCard, true);
     }
   }
 
@@ -2710,11 +2731,16 @@
     const card = document.createElement("div");
     card.className = "wp-card";
     card.dataset.wpKey = wp.key;
-    card.tabIndex = 0;
 
     const mediaSlot = document.createElement("div");
     mediaSlot.className = "wp-card-media-slot";
     card.appendChild(mediaSlot);
+
+    // Covers the card; its clicks reach the card's own handlers.
+    const hitBtn = document.createElement("button");
+    hitBtn.type = "button";
+    hitBtn.className = "wp-card-hit";
+    card.appendChild(hitBtn);
 
     const favBtn = document.createElement("button");
     favBtn.className = "card-fav-btn";
@@ -2808,6 +2834,7 @@
 
     card._refs = {
       mediaSlot,
+      hitBtn,
       favBtn,
       liveDot,
       titleEl,
@@ -2836,8 +2863,9 @@
 
   function syncWallpaperCard(card, wp) {
     card._wpData = wp;
-    const { mediaSlot, favBtn, liveDot, titleEl } = card._refs;
-    card.classList.toggle("is-selected", wp.key === state.selectedKey);
+    const { mediaSlot, hitBtn, favBtn, liveDot, titleEl } = card._refs;
+    setCardSelected(card, wp.key === state.selectedKey);
+    hitBtn.setAttribute("aria-label", wp.title);
     card.classList.toggle("is-marked", state.marked.has(wp.key));
 
     const staticUrl = wp.previewThumbUrl || wp.previewUrl || null;
@@ -2888,6 +2916,7 @@
     favBtn.title = wp.isFavorite
       ? t("inspector.removeFavorite", "Remove from Favorites")
       : t("inspector.addFavorite", "Add to Favorites");
+    favBtn.setAttribute("aria-label", `${favBtn.title}: ${wp.title}`);
 
     // Each display can run its own wallpaper; `activePath` names only one of them.
     // Only a wallpaper with a live worker plays: an assigned one may have failed.
@@ -3115,7 +3144,7 @@
     }
     built.cards.forEach((card, i) => {
       const item = list.items[i];
-      card.classList.toggle("is-selected", item.id === list.selectedId);
+      setCardSelected(card, item.id === list.selectedId);
       card._installed.hidden = !item.installed;
     });
     // Cards already in place stay there, with the keyboard focus and the scroll position.
@@ -3226,7 +3255,7 @@
     showDiscoverCards(grid, ws, (item) => {
       const card = document.createElement("div");
       card.className = "wp-card";
-      card.tabIndex = 0;
+      makeCardButton(card, item.title);
 
       if (item.previewUrl) {
         const img = document.createElement("img");
@@ -3250,7 +3279,7 @@
         if (ws.selectedId !== item.id) {
           ws.selectedId = item.id;
           for (const el of grid.children) {
-            el.classList.toggle("is-selected", el === card);
+            setCardSelected(el, el === card);
           }
           renderWorkshopInspector();
         }
@@ -3334,7 +3363,7 @@
       hint.textContent = t("workshop.hintNeedWe", "Requires Wallpaper Engine on Steam to subscribe. Use the other tabs for free downloads.");
     } else {
       subBtn.textContent = t("workshop.subscribe", "Subscribe in Steam");
-      hint.textContent = t("workshop.hintSubscribe", "Opens in your Steam client (or use Browser). Once subscribed, frame-rust detects the Steam download and adds it to Installed automatically.");
+      hint.textContent = t("workshop.hintSubscribe", "Opens in your Steam client (or use Browser). Once subscribed, betterFrame detects the Steam download and adds it to Installed automatically.");
     }
   }
 
@@ -4387,16 +4416,16 @@
           latest: state.updateInfo.latestVersion,
         });
       } else {
-        updDesc.textContent = t("settings.update.upToDate", "frame-rust v{version} · Up to date", {
+        updDesc.textContent = t("settings.update.upToDate", "betterFrame v{version} · Up to date", {
           version: state.appVersion,
         });
       }
     } else if (state.updateInfo && state.updateInfo.error) {
-      updDesc.textContent = t("settings.update.checkFailed", "frame-rust v{version} · Check failed (offline or rate-limited)", {
+      updDesc.textContent = t("settings.update.checkFailed", "betterFrame v{version} · Check failed (offline or rate-limited)", {
         version: state.appVersion,
       });
     } else {
-      updDesc.textContent = `frame-rust v${state.appVersion}`;
+      updDesc.textContent = `betterFrame v${state.appVersion}`;
     }
     const hiddenCard = document.getElementById("hidden-wallpapers-card");
     const hiddenDesc = document.getElementById("hidden-wallpapers-desc");
@@ -6321,6 +6350,10 @@
       const typing = tag === "input" || tag === "textarea" || tag === "select";
       if (e.key === "Escape") {
         setPlaylistsOpen(false);
+        if (state.updateModalOpen) {
+          state.updateModalOpen = false;
+          renderUpdateBanner();
+        }
         closeContextMenu();
         clearMarks();
         closeImportMenu();

@@ -1,6 +1,6 @@
 //! Native Windows system tray icon (`Shell_NotifyIconW`) with RAII cleanup,
 //! left-click and right-click activation, and a matte-dark custom owner-drawn
-//! Win32 popup menu (`Open frame-rust`, `Pause/Resume`, `Mute/Unmute`, `Reload`, `Exit`).
+//! Win32 popup menu (`Open betterFrame`, `Pause/Resume`, `Mute/Unmute`, `Reload`, `Exit`).
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -962,7 +962,7 @@ mod tests {
     #[test]
     fn tray_labels_default_to_english_and_accept_localized_overrides() {
         let defaults = TrayLabels::default();
-        assert_eq!(defaults.open_ui, "Open frame-rust");
+        assert_eq!(defaults.open_ui, "Open betterFrame");
         assert_eq!(defaults.pause, "Pause");
         assert_eq!(defaults.resume, "Resume");
         assert_eq!(defaults.mute, "Mute");
@@ -972,7 +972,7 @@ mod tests {
         assert_eq!(defaults.exit, "Exit");
 
         let localized = TrayLabels {
-            open_ui: "打开 frame-rust".to_string(),
+            open_ui: "打开 betterFrame".to_string(),
             pause: "暂停".to_string(),
             resume: "继续".to_string(),
             mute: "静音".to_string(),
@@ -983,7 +983,7 @@ mod tests {
             exit: "退出".to_string(),
         };
         let items = build_menu_items(true, false, false, false, &localized);
-        assert_eq!(items[0].label, encode_wide("打开 frame-rust"));
+        assert_eq!(items[0].label, encode_wide("打开 betterFrame"));
         assert_eq!(items[2].label, encode_wide("暂停"));
         assert_eq!(items[3].label, encode_wide("静音"));
         assert_eq!(items[4].label, encode_wide("下一张壁纸"));

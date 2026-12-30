@@ -1,0 +1,112 @@
+/* betterFrame design tokens: the only place that names a raw colour, size or radius.
+ *
+ * Three roles, taken from the logo:
+ *   ice     what is selected or open (where you are)
+ *   accent  what acts, what is switched on, what has the focus (what you can do)
+ *   ink     the surfaces behind both
+ * One solid accent button per area; everything beside it is a plain button.
+ */
+:root {
+  /* Ink: the window, and the opaque surfaces that text must stay readable on */
+  --ink: #0a0f18;
+  --surface-sunk: #101722;
+  --surface-float: #1b2536;
+
+  /* Glass: translucent sheets over the blurred wallpaper */
+  --glass: rgba(18, 26, 39, 0.66);
+  --glass-float: rgba(24, 33, 49, 0.88);
+  --glass-edge: rgba(191, 230, 255, 0.11);
+  --glass-light: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --scrim: rgba(6, 9, 15, 0.62);
+
+  /* Fills on top of a surface, from quiet to strong; `well` is cut into it */
+  --fill-1: rgba(191, 230, 255, 0.05);
+  --fill-2: rgba(191, 230, 255, 0.085);
+  --fill-3: rgba(191, 230, 255, 0.15);
+  --well: rgba(4, 7, 12, 0.36);
+  --track: rgba(191, 230, 255, 0.24);
+  --card-fill: var(--fill-1);
+  --control-fill: var(--fill-2);
+  --control-hover: var(--fill-3);
+  --control-pressed: var(--fill-1);
+  --input-fill: var(--well);
+
+  /* Lines; `control` is for shapes that are only an outline, such as an empty checkbox */
+  --stroke-subtle: rgba(191, 230, 255, 0.08);
+  --stroke-card: rgba(191, 230, 255, 0.12);
+  --stroke-strong: rgba(191, 230, 255, 0.26);
+  --stroke-control: rgba(214, 236, 255, 0.5);
+
+  --text-primary: #f2f7fc;
+  --text-secondary: rgba(224, 237, 250, 0.82);
+  --text-tertiary: rgba(214, 230, 247, 0.66);
+
+  /* Ice: selected. Solid for the page you are on, soft for choices inside it. */
+  --ice: #dff1ff;
+  --on-ice: #0a0f18;
+  --ice-soft: rgba(191, 230, 255, 0.2);
+
+  /* Replaced at run time by the Windows accent colour (applyWindowsAccent in app.js) */
+  --accent: #60cdff;
+  --accent-hover: #7ad6ff;
+  --accent-subtle: rgba(96, 205, 255, 0.16);
+  --text-on-accent: #091119;
+
+  --status-live: #6ccb5f;
+  --status-paused: #fce100;
+  --status-error: #ff99a4;
+  --ok-text: #9be08f;
+  --ok-fill: rgba(108, 203, 95, 0.12);
+  --ok-edge: rgba(108, 203, 95, 0.34);
+  --warn-text: #ffd67a;
+  --warn-fill: rgba(255, 196, 68, 0.1);
+  --warn-edge: rgba(255, 196, 68, 0.34);
+  --error-text: #ffb0b5;
+  --error-fill: rgba(232, 72, 80, 0.16);
+  --error-edge: rgba(232, 72, 80, 0.44);
+  --info-text: #9ecbff;
+  --info-fill: rgba(96, 165, 250, 0.13);
+
+  /* Type: six sizes. Mono is for paths, code and keys; numbers use tabular figures. */
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Ubuntu Sans", "Ubuntu", "Cantarell", "Noto Sans", "DejaVu Sans", sans-serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Ubuntu Sans", "Ubuntu", "Cantarell", "Noto Sans", "DejaVu Sans", sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "Ubuntu Sans Mono", "Ubuntu Mono", "Noto Sans Mono", "DejaVu Sans Mono", monospace;
+  --fs-1: 11px;
+  --fs-2: 12px;
+  --fs-3: 13px;
+  --fs-4: 15px;
+  --fs-5: 18px;
+  --fs-6: 24px;
+
+  /* Space: eight steps */
+  --s-1: 2px;
+  --s-2: 4px;
+  --s-3: 6px;
+  --s-4: 8px;
+  --s-5: 12px;
+  --s-6: 16px;
+  --s-7: 24px;
+  --s-8: 32px;
+
+  /* Control heights */
+  --h-xs: 24px;
+  --h-sm: 28px;
+  --h-md: 32px;
+
+  /* Corners grow with the size of the thing: badge, control, card, pane */
+  --r-sm: 6px;
+  --r-ctl: 8px;
+  --r-card: 10px;
+  --r-pane: 14px;
+  --r-full: 999px;
+
+  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.45);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Arrow of every select; the colour cannot follow a variable inside a data URI. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cfe0f0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass: #121a27; --glass-float: #1b2536; }
+}

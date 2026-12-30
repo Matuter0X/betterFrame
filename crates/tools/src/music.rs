@@ -734,7 +734,7 @@ pub(crate) fn cmd_run_music(args: &[String]) -> Result<(), String> {
     let mut switch_grace = MediaSwitchGrace::default();
 
     let mut tray = if !no_tray {
-        SystemTrayIcon::new("frame-rust — Now Playing").ok()
+        SystemTrayIcon::new("betterFrame — Now Playing").ok()
     } else {
         None
     };
@@ -839,9 +839,9 @@ pub(crate) fn cmd_run_music(args: &[String]) -> Result<(), String> {
                                 manual_paused,
                                 false,
                                 if manual_paused {
-                                    "frame-rust — Now Playing (Paused)"
+                                    "betterFrame — Now Playing (Paused)"
                                 } else {
-                                    "frame-rust — Now Playing"
+                                    "betterFrame — Now Playing"
                                 },
                             );
                         }

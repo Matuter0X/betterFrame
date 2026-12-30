@@ -3,7 +3,7 @@
 You'll need [Flatpak](https://flatpak.org/setup/) and a Wayland desktop.
 Flatpak support is experimental.
 
-1. Download the `.flatpak` file from [GitHub Releases](https://github.com/aliumutidiz/frame-rust/releases).
+1. Download the `.flatpak` file from [GitHub Releases](https://github.com/Matuter0X/betterFrame/releases).
 2. Open the file with your software center and click **Install**.
 3. Follow the steps for your desktop below, then open **frame-rust** from your app menu and choose a wallpaper.
 

@@ -1011,9 +1011,9 @@ pub(crate) fn cmd_run_scene(args: &[String]) -> Result<(), String> {
         .unwrap_or("Scene")
         .to_string();
     let mut tray = if !no_tray {
-        let mut t = SystemTrayIcon::new(&format!("frame-rust — {scene_label}")).ok();
+        let mut t = SystemTrayIcon::new(&format!("betterFrame — {scene_label}")).ok();
         if let Some(ref mut icon) = t {
-            icon.update_status(false, muted, &format!("frame-rust — {scene_label}"));
+            icon.update_status(false, muted, &format!("betterFrame — {scene_label}"));
         }
         t
     } else {
@@ -1091,7 +1091,7 @@ pub(crate) fn cmd_run_scene(args: &[String]) -> Result<(), String> {
                                 manual_paused,
                                 muted,
                                 &format!(
-                                    "frame-rust — {scene_label}{}",
+                                    "betterFrame — {scene_label}{}",
                                     if manual_paused { " (Paused)" } else { "" }
                                 ),
                             );
@@ -1105,7 +1105,7 @@ pub(crate) fn cmd_run_scene(args: &[String]) -> Result<(), String> {
                                 manual_paused,
                                 muted,
                                 &format!(
-                                    "frame-rust — {scene_label}{}",
+                                    "betterFrame — {scene_label}{}",
                                     if muted { " (Muted)" } else { "" }
                                 ),
                             );

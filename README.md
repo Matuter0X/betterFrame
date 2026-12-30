@@ -1,8 +1,12 @@
 <p align="center">
-  <a href="https://github.com/aliumutidiz/frame-rust/releases/latest"><img src="docs/assets/hero.webp" alt="Six desktops, one after another: an enchanted forest with glass widgets, a cafe at night with a nixie clock, a field of red flowers with paper scenes, a cable car over city lights, a blue night with thin white lines, and a cat at a window" width="100%" /></a>
+  <a href="https://github.com/Matuter0X/betterFrame/releases/latest"><img src="docs/assets/hero.webp" alt="Six desktops, one after another: an enchanted forest with glass widgets, a cafe at night with a nixie clock, a field of red flowers with paper scenes, a cable car over city lights, a blue night with thin white lines, and a cat at a window" width="100%" /></a>
 </p>
 
-<h1 align="center">frame-rust</h1>
+<p align="center"><img src="crates/ui/assets/logo.png" alt="betterFrame logo" width="112" /></p>
+
+<h1 align="center">betterFrame</h1>
+
+<p align="center"><sub>A modified version of <a href="https://github.com/aliumutidiz/frame-rust">frame-rust</a> by aliumutidiz and its contributors, with a new name, icon colours and interface design.</sub></p>
 
 <p align="center">
   Live wallpapers and desktop widgets for Windows, written in Rust.<br />
@@ -10,25 +14,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aliumutidiz/frame-rust/releases/latest"><img src="docs/assets/button-windows.svg" alt="Download for Windows" height="46" /></a>
+  <a href="https://github.com/Matuter0X/betterFrame/releases/latest"><img src="docs/assets/button-windows.svg" alt="Download for Windows" height="46" /></a>
   &nbsp;
   <a href="#linux-experimental"><img src="docs/assets/button-linux.svg" alt="Get it for Linux, experimental" height="46" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/aliumutidiz/frame-rust/releases/latest"><img src="https://img.shields.io/github/v/release/aliumutidiz/frame-rust?style=flat&amp;logo=github&amp;logoColor=ffffff&amp;label=release&amp;labelColor=20242b&amp;color=c84b14" alt="Latest release" height="26" /></a>&nbsp;
-  <a href="https://github.com/aliumutidiz/frame-rust/releases"><img src="https://img.shields.io/github/downloads/aliumutidiz/frame-rust/total?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM3YxMm0wIDBsLTUtNW01IDVsNS01TTQgMjBoMTYiLz48L3N2Zz4%3D&amp;label=downloads&amp;labelColor=20242b&amp;color=15803d" alt="Total downloads" height="26" /></a>&nbsp;
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-1d4ed8?style=flat&amp;logo=opensourceinitiative&amp;logoColor=ffffff&amp;labelColor=20242b" alt="License: GPL-3.0-only" height="26" /></a>&nbsp;
-  <a href="https://rustyard.store/apps/frame-rust/"><img src="https://rustyard.store/badge.svg" alt="Listed on Rustyard" height="26" /></a>
-</p>
-
-<p align="center">
-  <a href="https://trendshift.io/repositories/426431?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-426431" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://trendshift.io/api/badge/trendshift/repositories/426431/daily?language=Rust&amp;theme=dark" />
-      <img src="https://trendshift.io/api/badge/trendshift/repositories/426431/daily?language=Rust" alt="frame-rust on Trendshift: Rust repository of the day" width="250" height="55" />
-    </picture>
-  </a>
+  <a href="https://github.com/Matuter0X/betterFrame/releases/latest"><img src="https://img.shields.io/github/v/release/Matuter0X/betterFrame?style=flat&amp;logo=github&amp;logoColor=ffffff&amp;label=release&amp;labelColor=20242b&amp;color=c84b14" alt="Latest release" height="26" /></a>&nbsp;
+  <a href="https://github.com/Matuter0X/betterFrame/releases"><img src="https://img.shields.io/github/downloads/Matuter0X/betterFrame/total?style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTIgM3YxMm0wIDBsLTUtNW01IDVsNS01TTQgMjBoMTYiLz48L3N2Zz4%3D&amp;label=downloads&amp;labelColor=20242b&amp;color=15803d" alt="Total downloads" height="26" /></a>&nbsp;
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-1d4ed8?style=flat&amp;logo=opensourceinitiative&amp;logoColor=ffffff&amp;labelColor=20242b" alt="License: GPL-3.0-only" height="26" /></a>
 </p>
 
 Everything in the picture above was drawn by frame-rust: the scenes, the rain on the cafe window, and the widgets on top. The glass clock blurs the forest that is really behind it.
@@ -76,13 +70,11 @@ There is no account, no telemetry and nothing to pay for.
 
 ### Windows
 
-Windows 10 or 11. From the [latest release](https://github.com/aliumutidiz/frame-rust/releases/latest) take the installer, `frame-rust-*-win64-setup.msi`, or the portable `.zip`.
+Windows 10 or 11. From the [latest release](https://github.com/Matuter0X/betterFrame/releases/latest) take the installer, `frame-rust-*-win64-setup.msi`, or the portable `.zip`.
 
-Free code signing for official Windows releases is provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org); see the [code signing policy](CODE_SIGNING_POLICY.md) for team roles and privacy. Version 3.8.0 and earlier are not signed yet: SmartScreen may ask before the first start, and an antivirus now and then flags a new release by mistake. GitHub builds every file from this repository, and you can check that yours is one of them:
+The files are not signed, so SmartScreen may ask before the first start. Each release has a `SHA256SUMS.txt` to check a download against.
 
-```powershell
-gh attestation verify <the file you downloaded> --repo aliumutidiz/frame-rust
-```
+The installer replaces an installed frame-rust and keeps its settings and wallpapers: both use the same folder.
 
 <a id="linux"></a>
 
@@ -123,13 +115,13 @@ Only for its scenes and the Steam Workshop: their stock shaders and your subscri
 
 ## Known limitations
 
-Not every scene looks exactly as it does in Wallpaper Engine. Some effects, custom shaders and lighting cases differ, and 3D shadows and ambient occlusion are simplified. Live2D means Cubism 3 to 5. If a wallpaper looks wrong, [open an issue](https://github.com/aliumutidiz/frame-rust/issues) with its Workshop ID and a screenshot; most fixes started that way.
+Not every scene looks exactly as it does in Wallpaper Engine. Some effects, custom shaders and lighting cases differ, and 3D shadows and ambient occlusion are simplified. Live2D means Cubism 3 to 5. If a wallpaper looks wrong, [open an issue](https://github.com/Matuter0X/betterFrame/issues) with its Workshop ID and a screenshot; most fixes started that way.
 
 The interface speaks English, Turkish, Spanish, French, Arabic, Persian, Russian and Simplified Chinese.
 
 ## The people behind it
 
-A good part of this came from people who sent a pull request or a careful bug report. If you want to be one of them, start with [CONTRIBUTING.md](CONTRIBUTING.md) and [how to build it](docs/BUILDING.md).
+betterFrame stands on frame-rust. A good part of that came from people who sent a pull request or a careful bug report. If you want to be one of them, start with [CONTRIBUTING.md](CONTRIBUTING.md) and [how to build it](docs/BUILDING.md).
 
 <a href="https://github.com/aliumutidiz/frame-rust/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=aliumutidiz/frame-rust" alt="Contributors to frame-rust" />

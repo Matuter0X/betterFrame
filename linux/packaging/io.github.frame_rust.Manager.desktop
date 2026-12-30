@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=frame-rust
+Name=betterFrame
 GenericName=Live Wallpaper Manager
 Comment=Browse and apply animated desktop wallpapers
 Exec=frame-rust
